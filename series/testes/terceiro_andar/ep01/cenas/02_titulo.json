@@ -1,0 +1,19 @@
+{
+  "id": "titulo",
+  "tipo": "titulo",
+  "transicao": "glitch",
+  "duracao_min": 2.6,
+  "musica": 0.65,
+  "params": {
+    "serie": "TERCEIRO ANDAR",
+    "texto": "TRÊS BATIDAS",
+    "subtitulo": "EPISÓDIO 1"
+  },
+  "sons": [
+    {
+      "som": "impacto",
+      "em": 0.05,
+      "volume": 0.9
+    }
+  ]
+}

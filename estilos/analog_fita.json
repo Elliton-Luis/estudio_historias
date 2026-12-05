@@ -1,0 +1,31 @@
+{
+  "descricao": "Analog horror de fita encontrada: P&B com fantasma cromatico cinza, curvatura de TV de tubo, distorcao VHS, legenda mono.",
+  "efeitos": {
+    "grao": 0.22,
+    "vinheta": 0.35,
+    "cintilacao": 0.1,
+    "analogico": 0.5,
+    "aberracao": true,
+    "crt": true
+  },
+  "legenda": {
+    "fonte": "DejaVu Sans Mono",
+    "tamanho": 60,
+    "cor": "#f2f2f2",
+    "destaque": "#ffffff",
+    "caixa_alta": true,
+    "contorno": 4
+  },
+  "transicao": "glitch",
+  "musica": {
+    "genero": "tensa",
+    "bpm": 60,
+    "tom": "C",
+    "volume": 0.22
+  },
+  "dinamica": {
+    "zoom": 0.04,
+    "tremor_impacto": 0.6
+  },
+  "pixel": 2
+}

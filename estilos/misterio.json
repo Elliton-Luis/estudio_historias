@@ -1,0 +1,31 @@
+{
+  "descricao": "Investigacao/noir: tons frios, musica de misterio, legendas brancas com destaque ambar.",
+  "visual3d": {
+    "modo": "moderno"
+  },
+  "efeitos": {
+    "grao": 0.1,
+    "vinheta": 0.7,
+    "cintilacao": 0.02
+  },
+  "legenda": {
+    "fonte": "DejaVu Sans Condensed",
+    "tamanho": 80,
+    "cor": "#f2efe9",
+    "destaque": "#f2b33d",
+    "caixa_alta": true,
+    "contorno": 3
+  },
+  "transicao": "fade",
+  "musica": {
+    "genero": "misterio",
+    "bpm": 84,
+    "tom": "A",
+    "volume": 0.4
+  },
+  "dinamica": {
+    "zoom": 0.05,
+    "tremor_impacto": 0.6
+  },
+  "pixel": 2
+}

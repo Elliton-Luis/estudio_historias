@@ -1,0 +1,5 @@
+# venv .venv_ia (motor qwen). Instale o torch antes:
+#   .venv_ia/bin/pip install torch torchaudio --index-url https://download.pytorch.org/whl/xpu
+qwen-tts==0.1.1
+soundfile
+numpy

@@ -1,0 +1,35 @@
+{
+  "descricao": "Terror/suspense com cara de jogo de PS2: 3D serrilhado em baixa resolucao, texturas pixeladas, pontilhado de cor, musica tensa.",
+  "visual3d": {
+    "modo": "ps2",
+    "pixelizacao": 0.34,
+    "dither": 0.1,
+    "scanlines": 0.06,
+    "texturas_pixeladas": true
+  },
+  "efeitos": {
+    "grao": 0.08,
+    "vinheta": 0.8,
+    "cintilacao": 0.05
+  },
+  "legenda": {
+    "fonte": "DejaVu Sans Condensed",
+    "tamanho": 80,
+    "cor": "#f2efe9",
+    "destaque": "#e0392b",
+    "caixa_alta": true,
+    "contorno": 3
+  },
+  "transicao": "fade",
+  "musica": {
+    "genero": "tensa",
+    "bpm": 78,
+    "tom": "D",
+    "volume": 0.42
+  },
+  "dinamica": {
+    "zoom": 0.06,
+    "tremor_impacto": 1.0
+  },
+  "pixel": 3
+}

@@ -1,0 +1,219 @@
+{
+ "_doc": "Vozes candidatas para o catalogo de amostras (amostras_vozes.py). cfg = config do elenco, sem efeito.",
+ "magpie": {
+  "magpie_ptbr_diego": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.PT-BR.Diego"
+   },
+   "descricao": "magpie PT-BR.Diego - homem, nativo pt-BR"
+  },
+  "magpie_ptbr_louise": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.PT-BR.Louise"
+   },
+   "descricao": "magpie PT-BR.Louise - mulher, nativa pt-BR"
+  },
+  "magpie_ptbr_isabela": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.PT-BR.Isabela"
+   },
+   "descricao": "magpie PT-BR.Isabela - mulher, nativa pt-BR"
+  },
+  "magpie_es_diego_calm": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.ES-US.Diego.Calm"
+   },
+   "descricao": "magpie ES-US.Diego.Calm - homem calmo (aprovado no terror)"
+  },
+  "magpie_es_diego_neutral": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.ES-US.Diego.Neutral"
+   },
+   "descricao": "magpie ES-US.Diego.Neutral - homem neutro"
+  },
+  "magpie_es_diego_happy": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.ES-US.Diego.Happy"
+   },
+   "descricao": "magpie ES-US.Diego.Happy - homem animado"
+  },
+  "magpie_es_isabela_calm": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.ES-US.Isabela.Calm"
+   },
+   "descricao": "magpie ES-US.Isabela.Calm - mulher calma"
+  },
+  "magpie_es_isabela_neutral": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.ES-US.Isabela.Neutral"
+   },
+   "descricao": "magpie ES-US.Isabela.Neutral - mulher neutra"
+  },
+  "magpie_es_isabela_happy": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.ES-US.Isabela.Happy"
+   },
+   "descricao": "magpie ES-US.Isabela.Happy - mulher animada"
+  },
+  "magpie_es_isabela_sad": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.ES-US.Isabela.Sad"
+   },
+   "descricao": "magpie ES-US.Isabela.Sad - mulher triste"
+  },
+  "magpie_en_ray_calm": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.EN-US.Ray.Calm"
+   },
+   "descricao": "magpie EN-US.Ray.Calm - homem grave"
+  },
+  "magpie_en_leo_calm": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.EN-US.Leo.Calm"
+   },
+   "descricao": "magpie EN-US.Leo.Calm - homem jovem"
+  },
+  "magpie_en_leo_sad": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.EN-US.Leo.Sad"
+   },
+   "descricao": "magpie EN-US.Leo.Sad - homem triste"
+  },
+  "magpie_en_jason_calm": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.EN-US.Jason.Calm"
+   },
+   "descricao": "magpie EN-US.Jason.Calm - homem"
+  },
+  "magpie_en_aria_calm": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.EN-US.Aria.Calm"
+   },
+   "descricao": "magpie EN-US.Aria.Calm - mulher"
+  },
+  "magpie_en_mia_calm": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.EN-US.Mia.Calm"
+   },
+   "descricao": "magpie EN-US.Mia.Calm - mulher jovem"
+  },
+  "magpie_en_sofia_calm": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.EN-US.Sofia.Calm"
+   },
+   "descricao": "magpie EN-US.Sofia.Calm - mulher"
+  },
+  "magpie_en_sofia_fearful": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.EN-US.Sofia.Fearful"
+   },
+   "descricao": "magpie EN-US.Sofia.Fearful - mulher com medo"
+  },
+  "magpie_fr_pascal_calm": {
+   "cfg": {
+    "motor": "magpie",
+    "voz": "Magpie-Multilingual.FR-FR.Pascal.Calm"
+   },
+   "descricao": "magpie FR-FR.Pascal.Calm - homem"
+  }
+ },
+ "kokoro": {
+  "kokoro_pm_alex": {
+   "cfg": {
+    "motor": "kokoro",
+    "voz": "pm_alex"
+   },
+   "descricao": "kokoro pm_alex - homem, local"
+  },
+  "kokoro_pm_santa": {
+   "cfg": {
+    "motor": "kokoro",
+    "voz": "pm_santa"
+   },
+   "descricao": "kokoro pm_santa - homem, local"
+  },
+  "kokoro_pf_dora": {
+   "cfg": {
+    "motor": "kokoro",
+    "voz": "pf_dora"
+   },
+   "descricao": "kokoro pf_dora - mulher, local"
+  }
+ },
+ "qwen": {
+  "qwen_narrador_grave": {
+   "cfg": {
+    "motor": "qwen",
+    "descricao": "Brazilian Portuguese male narrator, about 45 years old, deep velvety voice, slow and captivating pacing, like a mystery documentary."
+   },
+   "descricao": "qwen - narrador grave"
+  },
+  "qwen_narradora_misterio": {
+   "cfg": {
+    "motor": "qwen",
+    "descricao": "Brazilian Portuguese female narrator, about 35, low intimate voice, the tone of someone telling a secret."
+   },
+   "descricao": "qwen - narradora misterio"
+  },
+  "qwen_locutor_animado": {
+   "cfg": {
+    "motor": "qwen",
+    "descricao": "Young Brazilian Portuguese male host, about 28, clear energetic voice, fast pace like a viral curiosity video."
+   },
+   "descricao": "qwen - locutor animado"
+  },
+  "qwen_jovem_feminina": {
+   "cfg": {
+    "motor": "qwen",
+    "descricao": "Brazilian Portuguese young woman, about 20, light expressive voice, natural like chatting with friends."
+   },
+   "descricao": "qwen - jovem feminina"
+  },
+  "qwen_idoso_rouco": {
+   "cfg": {
+    "motor": "qwen",
+    "descricao": "Elderly Brazilian Portuguese man, about 75, hoarse tired voice, speaks slowly and deeply."
+   },
+   "descricao": "qwen - idoso rouco"
+  },
+  "qwen_crianca": {
+   "cfg": {
+    "motor": "qwen",
+    "descricao": "Brazilian Portuguese girl, about 9 years old, high curious voice, spontaneous speech."
+   },
+   "descricao": "qwen - crianca"
+  },
+  "qwen_apresentador_tv": {
+   "cfg": {
+    "motor": "qwen",
+    "descricao": "Brazilian Portuguese TV news anchor, about 50, firm voice, perfect neutral diction."
+   },
+   "descricao": "qwen - apresentador tv"
+  },
+  "qwen_narradora_doce": {
+   "cfg": {
+    "motor": "qwen",
+    "descricao": "Brazilian Portuguese woman, about 30, soft warm voice, comforting bedtime-story tone."
+   },
+   "descricao": "qwen - narradora doce"
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "mudanca",
+  "tipo": "corredor",
+  "musica": 0.25,
+  "params": {
+    "camera_de": 0,
+    "camera_ate": 8,
+    "luz_falhando": true
+  },
+  "falas": [
+    {
+      "quem": "protagonista",
+      "texto": "Fazia três semanas que eu tinha me mudado pro trezentos e treze, e o aluguel era barato demais pra ser verdade"
+    }
+  ],
+  "sons": [
+    {
+      "som": "passos",
+      "em": 0.2,
+      "volume": 0.5
+    }
+  ]
+}

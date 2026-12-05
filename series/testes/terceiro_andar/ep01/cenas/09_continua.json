@@ -1,0 +1,18 @@
+{
+  "id": "continua",
+  "tipo": "titulo",
+  "transicao": "corte",
+  "duracao_min": 3,
+  "musica": 0,
+  "params": {
+    "texto": "CONTINUA...",
+    "brasas": false
+  },
+  "sons": [
+    {
+      "som": "batidas",
+      "em": 0.8,
+      "volume": 0.8
+    }
+  ]
+}

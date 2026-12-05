@@ -1,0 +1,33 @@
+{
+  "vozes": {
+    "protagonista": {
+      "motor": "magpie",
+      "voz": "Magpie-Multilingual.ES-US.Diego.Calm",
+      "efeito": "grave",
+      "cor": "#e0392b",
+      "velocidade": 1.08
+    },
+    "mulher": {
+      "motor": "magpie",
+      "voz": "Magpie-Multilingual.EN-US.Sofia.Fearful",
+      "cor": "#ff9a3c"
+    },
+    "idosa": {
+      "motor": "magpie",
+      "voz": "Magpie-Multilingual.PT-BR.Louise",
+      "cor": "#c8a2ff"
+    },
+    "homem_assustado": {
+      "motor": "magpie",
+      "voz": "Magpie-Multilingual.EN-US.Leo.Sad",
+      "cor": "#7fb8ff"
+    },
+    "entidade": {
+      "motor": "magpie",
+      "voz": "Magpie-Multilingual.EN-US.Sofia.Fearful",
+      "efeito": "demonio",
+      "cor": "#ff1a1a",
+      "tremor": true
+    }
+  }
+}

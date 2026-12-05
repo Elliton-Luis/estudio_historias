@@ -1,0 +1,25 @@
+{
+  "descricao": "Fita de treinamento institucional de 1989: P&B / cinza-chumbo, slides de projetor, osciloscopio, CRT sutil, sem musica.",
+  "efeitos": {
+    "grao": 0.18,
+    "vinheta": 0.44,
+    "cintilacao": 0.06,
+    "analogico": 0.22,
+    "aberracao": false,
+    "crt": true
+  },
+  "legenda": {
+    "fonte": "DejaVu Sans Mono",
+    "tamanho": 56,
+    "cor": "#f0f0f0",
+    "destaque": "#ffffff",
+    "caixa_alta": true,
+    "contorno": 4
+  },
+  "transicao": "corte",
+  "dinamica": {
+    "zoom": 0.02,
+    "tremor_impacto": 0.25
+  },
+  "pixel": 2
+}

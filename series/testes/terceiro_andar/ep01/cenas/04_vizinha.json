@@ -1,0 +1,27 @@
+{
+  "id": "vizinha",
+  "tipo": "corredor",
+  "musica": 0.35,
+  "params": {
+    "camera_de": 17,
+    "camera_ate": 21.8,
+    "olhar_x": 0.8,
+    "entreaberta": 306,
+    "moradora": true,
+    "luz_falhando": false
+  },
+  "falas": [
+    {
+      "quem": "idosa",
+      "texto": "Meu filho, depois das três da manhã você não abre essa porta pra ninguém, entendeu?",
+      "pausa_antes": 0.5
+    }
+  ],
+  "sons": [
+    {
+      "som": "rangido",
+      "em": 0.1,
+      "volume": 0.7
+    }
+  ]
+}

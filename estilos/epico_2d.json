@@ -1,0 +1,6 @@
+{
+  "descricao": "Épico solene em 2D: personagens em foco, cores lavadas, cenário em profundidade, apenas ambiente e sonoplastia.",
+  "efeitos": { "grao": 0.035, "vinheta": 0.18 },
+  "dinamica": { "zoom": 0, "tremor_impacto": 0.42 },
+  "transicao": "corte"
+}

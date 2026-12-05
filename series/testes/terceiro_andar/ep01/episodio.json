@@ -1,0 +1,11 @@
+{
+  "serie": "terceiro_andar",
+  "episodio": 1,
+  "titulo": "Três Batidas",
+  "estilo": "terror_ps2",
+  "trilha": {
+    "som": "zumbido_luz",
+    "volume": 0.06
+  },
+  "vozes": {}
+}

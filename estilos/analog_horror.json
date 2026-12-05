@@ -1,0 +1,29 @@
+{
+  "descricao": "Analog horror: transmissao de emergencia em fita VHS velha, preto e branco, pictogramas 2D simples, distorcao forte, voz robotica.",
+  "efeitos": {
+    "grao": 0.22,
+    "vinheta": 0.75,
+    "cintilacao": 0.1,
+    "analogico": 0.55
+  },
+  "legenda": {
+    "fonte": "DejaVu Sans Mono",
+    "tamanho": 60,
+    "cor": "#f2f2f2",
+    "destaque": "#ffffff",
+    "caixa_alta": true,
+    "contorno": 4
+  },
+  "transicao": "glitch",
+  "musica": {
+    "genero": "tensa",
+    "bpm": 60,
+    "tom": "C",
+    "volume": 0.22
+  },
+  "dinamica": {
+    "zoom": 0.04,
+    "tremor_impacto": 0.6
+  },
+  "pixel": 2
+}

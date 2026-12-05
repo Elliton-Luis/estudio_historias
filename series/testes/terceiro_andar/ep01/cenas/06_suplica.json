@@ -1,0 +1,50 @@
+{
+  "id": "suplica",
+  "tipo": "porta",
+  "transicao": "corte",
+  "musica": 0.7,
+  "params": {
+    "pes": true,
+    "pes_em": 0,
+    "batidas": [
+      0.1
+    ],
+    "camera_de": 2.8,
+    "camera_ate": 2.3,
+    "legenda": "alto",
+    "planos": [
+      [
+        "fresta",
+        0
+      ],
+      [
+        "macaneta",
+        1.9
+      ],
+      [
+        "geral",
+        4.6
+      ]
+    ]
+  },
+  "falas": [
+    {
+      "quem": "mulher",
+      "texto": "Por favor, abre a porta, tá pegando fogo aqui fora!",
+      "efeito": "abafado",
+      "pausa_antes": 0.9
+    },
+    {
+      "quem": "protagonista",
+      "texto": "Só que não tinha cheiro nenhum de fumaça",
+      "pausa_antes": 0.1
+    }
+  ],
+  "sons": [
+    {
+      "som": "batidas",
+      "em": 0.1,
+      "volume": 1.0
+    }
+  ]
+}

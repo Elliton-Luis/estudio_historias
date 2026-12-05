@@ -1,0 +1,45 @@
+{
+  "id": "olho_magico",
+  "tipo": "olho_magico",
+  "transicao": "glitch",
+  "duracao_min": 6.8,
+  "musica": 1.0,
+  "params": {
+    "porta": 313,
+    "figura_em": 0.4,
+    "apagao_final": 0.8,
+    "queimadas": [
+      313
+    ],
+    "figura_variante": "queimado"
+  },
+  "falas": [
+    {
+      "quem": "protagonista",
+      "texto": "Aí eu olhei pelo olho mágico",
+      "efeito": "sussurrado"
+    },
+    {
+      "quem": "entidade",
+      "texto": "Abre a porta",
+      "pausa_antes": 1.0
+    }
+  ],
+  "sons": [
+    {
+      "som": "tensao",
+      "em": 0,
+      "volume": 0.6
+    },
+    {
+      "som": "respiracao",
+      "em": 1.6,
+      "volume": 0.55
+    },
+    {
+      "som": "impacto",
+      "em": 6.0,
+      "volume": 1.0
+    }
+  ]
+}

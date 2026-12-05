@@ -1,0 +1,11 @@
+titulo: O Relógio de Sol
+estilo: neutro
+gancho: Como uma sombra marca as horas? | 2
+
+@narrador: kokoro pm_alex | vel 1.15 | idioma pt-br
+
+== pergunta titulo | corte 3s m.25 | texto="O RELÓGIO DE SOL" brasas=false cor="#f2cc71"
+narrador: Antes dos relógios de pulso, uma sombra já dizia as horas.
+
+== resposta fato | corte 6s m.35 | icone=ampulheta valor="A SOMBRA SE MOVE" cor="#f2cc71"
+narrador: Conforme o Sol parece mudar de posição, a sombra aponta para uma marca diferente.

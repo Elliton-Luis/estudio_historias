@@ -1,0 +1,31 @@
+{
+  "descricao": "Terror/suspense cinematografico: 3D liso, grao de filme, musica tensa.",
+  "visual3d": {
+    "modo": "moderno"
+  },
+  "efeitos": {
+    "grao": 0.14,
+    "vinheta": 0.85,
+    "cintilacao": 0.07
+  },
+  "legenda": {
+    "fonte": "DejaVu Sans Condensed",
+    "tamanho": 80,
+    "cor": "#f2efe9",
+    "destaque": "#e0392b",
+    "caixa_alta": true,
+    "contorno": 3
+  },
+  "transicao": "fade",
+  "musica": {
+    "genero": "tensa",
+    "bpm": 76,
+    "tom": "D",
+    "volume": 0.42
+  },
+  "dinamica": {
+    "zoom": 0.05,
+    "tremor_impacto": 1.0
+  },
+  "pixel": 2
+}

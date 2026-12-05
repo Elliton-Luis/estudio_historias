@@ -1,0 +1,31 @@
+{
+  "descricao": "Drama/emocional: ritmo calmo, musica melancolica, sem grao forte.",
+  "visual3d": {
+    "modo": "moderno"
+  },
+  "efeitos": {
+    "grao": 0.05,
+    "vinheta": 0.6,
+    "cintilacao": 0
+  },
+  "legenda": {
+    "fonte": "DejaVu Sans Condensed",
+    "tamanho": 80,
+    "cor": "#f2efe9",
+    "destaque": "#8fc7ff",
+    "caixa_alta": false,
+    "contorno": 3
+  },
+  "transicao": "fade",
+  "musica": {
+    "genero": "melancolica",
+    "bpm": 68,
+    "tom": "C",
+    "volume": 0.4
+  },
+  "dinamica": {
+    "zoom": 0.035,
+    "tremor_impacto": 0.4
+  },
+  "pixel": 1
+}

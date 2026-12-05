@@ -1,0 +1,27 @@
+{
+  "descricao": "Fitas Governamentais Recuperadas (1988-1995): proporcao 4:3 com barras pretas, tracking instavel, vazamento de cor (R/B deslocados), chuvisco analogico, tipografia CG grande e legivel em cortes secos sobre azul-marinho/chumbo/preto, chiado de fita e audio abafado.",
+  "efeitos": {
+    "grao": 0.16,
+    "vinheta": 0.4,
+    "cintilacao": 0.06,
+    "analogico": 0.22,
+    "analogico_cor": true,
+    "aberracao": true,
+    "crt": true,
+    "proporcao_4_3": true
+  },
+  "legenda": {
+    "fonte": "DejaVu Sans Mono",
+    "tamanho": 54,
+    "cor": "#f4f4f4",
+    "destaque": "#ffffff",
+    "caixa_alta": true,
+    "contorno": 4
+  },
+  "transicao": "corte",
+  "dinamica": {
+    "zoom": 0,
+    "tremor_impacto": 0.15
+  },
+  "pixel": 1
+}

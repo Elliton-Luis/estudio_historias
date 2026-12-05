@@ -1,0 +1,31 @@
+{
+  "id": "jornal",
+  "tipo": "jornal",
+  "musica": 0.5,
+  "params": {
+    "jornal": "O VIGILANTE",
+    "data": "Sexta-feira, 14 de agosto de 1987",
+    "manchete": "Incêndio no Edifício Aurora deixa três mortos",
+    "linha_fina": "Fogo tomou o terceiro andar durante a madrugada; vizinhos relatam ter ouvido batidas nas portas",
+    "legenda_foto": "Segundo os bombeiros, as chamas começaram no",
+    "destaque": "apartamento 313",
+    "circulo": [
+      0.62,
+      0.85
+    ]
+  },
+  "falas": [
+    {
+      "quem": "protagonista",
+      "texto": "Foi aí que eu descobri que, em oitenta e sete, o terceiro andar inteiro pegou fogo, e que o incêndio começou justamente no meu apartamento"
+    }
+  ],
+  "sons": [
+    {
+      "som": "fogo",
+      "em": 0,
+      "volume": 0.35,
+      "duracao": "cena"
+    }
+  ]
+}

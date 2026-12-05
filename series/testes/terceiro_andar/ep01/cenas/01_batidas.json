@@ -1,0 +1,47 @@
+{
+  "id": "batidas",
+  "tipo": "porta",
+  "transicao": "corte",
+  "duracao_min": 5.5,
+  "musica": 0.3,
+  "params": {
+    "pes": true,
+    "pes_em": 0.42,
+    "batidas": [
+      0.3
+    ],
+    "camera_de": 3.2,
+    "camera_ate": 2.6,
+    "legenda": "alto",
+    "planos": [
+      [
+        "geral",
+        0
+      ],
+      [
+        "fresta",
+        2.3
+      ]
+    ]
+  },
+  "falas": [
+    {
+      "quem": "protagonista",
+      "texto": "Eram três da manhã quando bateram na minha porta, e quem quer que fosse continuava parado lá fora",
+      "pausa_antes": 1.6
+    }
+  ],
+  "sons": [
+    {
+      "som": "batidas",
+      "em": 0.3,
+      "volume": 1.0
+    },
+    {
+      "som": "relogio",
+      "em": 0,
+      "volume": 0.22,
+      "duracao": "cena"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "descricao": "Documentario/curiosidade em pixel art 2D: cortes rapidos, cards de dados, musica de misterio, legenda amarela.",
+  "visual3d": {
+    "modo": "ps2",
+    "pixelizacao": 0.34,
+    "dither": 0.08,
+    "scanlines": 0.03,
+    "texturas_pixeladas": true
+  },
+  "pixel": 3,
+  "efeitos": {
+    "grao": 0.04,
+    "vinheta": 0.5,
+    "cintilacao": 0
+  },
+  "legenda": {
+    "fonte": "DejaVu Sans Condensed",
+    "tamanho": 82,
+    "cor": "#ffffff",
+    "destaque": "#ffd23f",
+    "caixa_alta": true,
+    "contorno": 3
+  },
+  "transicao": "corte",
+  "musica": {
+    "genero": "misterio",
+    "bpm": 92,
+    "tom": "A",
+    "volume": 0.3
+  },
+  "dinamica": {
+    "zoom": 0.09,
+    "tremor_impacto": 0.7
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "descricao": "Monitor de tubo de seguranca (CCTV 1998): P&B de baixa resolucao, camera fixa, curvatura CRT, sem musica.",
+  "efeitos": {
+    "grao": 0.24,
+    "vinheta": 0.44,
+    "cintilacao": 0.12,
+    "analogico": 0.24,
+    "aberracao": false,
+    "crt": true
+  },
+  "legenda": {
+    "fonte": "DejaVu Sans Mono",
+    "tamanho": 56,
+    "cor": "#f0f0f0",
+    "destaque": "#ffffff",
+    "caixa_alta": true,
+    "contorno": 4
+  },
+  "transicao": "corte",
+  "dinamica": {
+    "zoom": 0,
+    "tremor_impacto": 0
+  },
+  "pixel": 3
+}

@@ -1,0 +1,8 @@
+{
+  "descricao": "Estilo versátil para começar: cortes limpos, efeitos discretos e trilha leve.",
+  "pixel": 2,
+  "efeitos": { "grao": 0, "vinheta": 0.2, "cintilacao": 0 },
+  "legenda": { "fonte": "DejaVu Sans", "cor": "#ffffff", "destaque": "#ffd23f" },
+  "transicao": "corte",
+  "musica": { "genero": "misterio", "bpm": 92, "tom": "A", "volume": 0.15 }
+}

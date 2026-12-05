@@ -1,0 +1,25 @@
+{
+  "descricao": "Fita U-Matic / VHS de laboratorio medico (1991): P&B de alto contraste com estouro cirurgico, granulacao pesada, CRT e sem musica.",
+  "efeitos": {
+    "grao": 0.28,
+    "vinheta": 0.5,
+    "cintilacao": 0.1,
+    "analogico": 0.32,
+    "aberracao": false,
+    "crt": true
+  },
+  "legenda": {
+    "fonte": "DejaVu Sans Mono",
+    "tamanho": 54,
+    "cor": "#f2f2f2",
+    "destaque": "#ffffff",
+    "caixa_alta": true,
+    "contorno": 4
+  },
+  "transicao": "corte",
+  "dinamica": {
+    "zoom": 0.03,
+    "tremor_impacto": 0.55
+  },
+  "pixel": 2
+}

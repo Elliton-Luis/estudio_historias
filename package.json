@@ -1,0 +1,38 @@
+{
+  "name": "estudio_historias",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18.0" },
+  "description": "Historias (ideia + estilo) viram videos curtos: roteiro JSON -> narracao -> cenas 2D/3D -> mp4",
+  "scripts": {
+    "criar": "node --env-file-if-exists=.env src/cli/criar.ts",
+    "roteiro": "node --env-file-if-exists=.env src/cli/roteiro.ts",
+    "produzir": "node src/cli/produzir.ts",
+    "studio": "node src/cli/studio.ts",
+    "test": "node --test tests/*.test.ts && .venv/bin/python -m unittest discover -s tests -p \"test_*.py\"",
+    "typecheck": "tsc --noEmit",
+    "painel": "node src/painel/servidor.ts",
+    "referencia": "node src/cli/referencia.ts",
+    "conferir": "node src/cli/produzir.ts --conferir",
+    "volume": "node src/cli/volume.ts",
+    "biblioteca": ".venv/bin/python src/biblioteca/cli.py"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.2.0",
+    "@remotion/bundler": "4.0.455",
+    "@remotion/cli": "4.0.455",
+    "@remotion/renderer": "4.0.455",
+    "@remotion/three": "4.0.455",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.455",
+    "three": "0.178.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.1.0",
+    "@types/three": "^0.178.0",
+    "typescript": "^5.8.3"
+  }
+}

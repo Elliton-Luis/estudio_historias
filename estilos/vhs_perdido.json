@@ -1,0 +1,30 @@
+{
+  "descricao": "Fita VHS perdida de laboratorio: cores saturadas vazando, aberracao cromatica, tracking torto, REC e relogio na tela, cenas 2D detalhadas.",
+  "efeitos": {
+    "grao": 0.14,
+    "vinheta": 0.7,
+    "cintilacao": 0.08,
+    "analogico": 0.35,
+    "analogico_cor": true
+  },
+  "legenda": {
+    "fonte": "DejaVu Sans Condensed",
+    "tamanho": 72,
+    "cor": "#f4f1e8",
+    "destaque": "#7ff4ff",
+    "caixa_alta": true,
+    "contorno": 4
+  },
+  "transicao": "glitch",
+  "musica": {
+    "genero": "tensa",
+    "bpm": 70,
+    "tom": "D",
+    "volume": 0.25
+  },
+  "dinamica": {
+    "zoom": 0.11,
+    "tremor_impacto": 0.9
+  },
+  "pixel": 2
+}

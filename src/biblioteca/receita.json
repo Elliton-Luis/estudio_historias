@@ -1,0 +1,477 @@
+{
+ "_doc": "Categorias da biblioteca e termos de busca no OpenGameArt (so CC0). max = quantos itens manter na categoria. Rodar: npm run biblioteca -- baixar [categoria...]",
+ "musica": {
+  "terror": {
+   "busca": [
+    "horror",
+    "creepy",
+    "scary"
+   ],
+   "max": 30
+  },
+  "tensa": {
+   "busca": [
+    "suspense",
+    "tension",
+    "tense"
+   ],
+   "max": 12,
+   "por_item": 2
+  },
+  "misterio": {
+   "busca": [
+    "mystery",
+    "investigation",
+    "detective"
+   ],
+   "max": 12,
+   "por_item": 2
+  },
+  "epica": {
+   "busca": [
+    "epic orchestral",
+    "epic",
+    "battle"
+   ],
+   "max": 12,
+   "por_item": 2
+  },
+  "melancolica": {
+   "busca": [
+    "sad",
+    "melancholic",
+    "emotional piano"
+   ],
+   "max": 12,
+   "por_item": 2
+  },
+  "alegre": {
+   "busca": [
+    "happy",
+    "cheerful",
+    "upbeat"
+   ],
+   "max": 12,
+   "por_item": 2
+  },
+  "comedia": {
+   "busca": [
+    "funny",
+    "comedy",
+    "quirky",
+    "silly"
+   ],
+   "max": 10,
+   "por_item": 2
+  },
+  "acao": {
+   "busca": [
+    "action",
+    "chase",
+    "fast"
+   ],
+   "max": 10,
+   "por_item": 2
+  },
+  "aventura": {
+   "busca": [
+    "adventure",
+    "exploration",
+    "journey"
+   ],
+   "max": 10,
+   "por_item": 2
+  },
+  "curiosidade": {
+   "busca": [
+    "calm ambient",
+    "documentary",
+    "curious",
+    "chill"
+   ],
+   "max": 12,
+   "por_item": 2
+  },
+  "scifi": {
+   "busca": [
+    "sci-fi",
+    "space",
+    "futuristic"
+   ],
+   "max": 10,
+   "por_item": 2
+  },
+  "fofa": {
+   "busca": [
+    "cute",
+    "playful",
+    "children"
+   ],
+   "max": 8,
+   "por_item": 2
+  },
+  "romance": {
+   "busca": [
+    "romantic",
+    "love",
+    "gentle piano"
+   ],
+   "max": 8,
+   "por_item": 2
+  },
+  "relaxante": {
+   "busca": [
+    "lofi",
+    "relaxing",
+    "peaceful"
+   ],
+   "max": 8,
+   "por_item": 2
+  },
+  "retro": {
+   "busca": [
+    "chiptune",
+    "8-bit"
+   ],
+   "max": 8,
+   "por_item": 2
+  }
+ },
+ "som": {
+  "cartoon": {
+   "busca": [
+    "cartoon",
+    "boing",
+    "funny sound",
+    "pop"
+   ],
+   "max": 40
+  },
+  "transicao": {
+   "busca": [
+    "whoosh",
+    "swoosh",
+    "transition"
+   ],
+   "max": 30
+  },
+  "stinger": {
+   "busca": [
+    "stinger",
+    "riser",
+    "sting",
+    "jingle"
+   ],
+   "max": 30
+  },
+  "natureza": {
+   "busca": [
+    "birds",
+    "forest ambience",
+    "ocean waves",
+    "river"
+   ],
+   "max": 70
+  },
+  "cidade": {
+   "busca": [
+    "city ambience",
+    "traffic",
+    "car"
+   ],
+   "max": 30
+  },
+  "multidao": {
+   "busca": [
+    "crowd",
+    "applause",
+    "laugh"
+   ],
+   "max": 25
+  },
+  "magia": {
+   "busca": [
+    "magic",
+    "spell",
+    "sparkle"
+   ],
+   "max": 30
+  },
+  "tecnologia": {
+   "busca": [
+    "notification",
+    "typing",
+    "camera shutter",
+    "computer"
+   ],
+   "max": 30
+  },
+  "explosao": {
+   "busca": [
+    "explosion",
+    "blast"
+   ],
+   "max": 25
+  },
+  "animais": {
+   "busca": [
+    "animal",
+    "dog",
+    "cat",
+    "wolf"
+   ],
+   "max": 30
+  },
+  "clima": {
+   "busca": [
+    "thunder",
+    "storm",
+    "rain"
+   ],
+   "max": 25
+  },
+  "estatica": {
+   "busca": [
+    "static",
+    "radio noise",
+    "tv noise",
+    "glitch"
+   ],
+   "max": 25
+  },
+  "terror_sfx": {
+   "busca": [
+    "jumpscare",
+    "horror sound",
+    "creepy sound"
+   ],
+   "max": 40
+  }
+ },
+ "_generos": {
+  "terror": {
+   "musica": [
+    "terror",
+    "tensa"
+   ],
+   "sons": [
+    "terror_sfx",
+    "estatica",
+    "respiracao",
+    "rangido",
+    "porta",
+    "passos",
+    "impacto"
+   ],
+   "sintetizados": [
+    "drone",
+    "tensao",
+    "batimento",
+    "sussurro",
+    "impacto",
+    "riser"
+   ]
+  },
+  "analog_horror": {
+   "musica": [
+    "terror",
+    "tensa"
+   ],
+   "sons": [
+    "estatica",
+    "terror_sfx",
+    "glitch"
+   ],
+   "sintetizados": [
+    "drone",
+    "estatica",
+    "distorcao_fita",
+    "alerta_emergencia",
+    "tom_teste",
+    "ruido_branco",
+    "radio_ossos",
+    "grito_metalico"
+   ]
+  },
+  "suspense": {
+   "musica": [
+    "tensa",
+    "misterio"
+   ],
+   "sons": [
+    "passos",
+    "porta",
+    "relogio",
+    "respiracao"
+   ],
+   "sintetizados": [
+    "tensao",
+    "relogio",
+    "batimento",
+    "riser"
+   ]
+  },
+  "misterio": {
+   "musica": [
+    "misterio",
+    "curiosidade"
+   ],
+   "sons": [
+    "transicao",
+    "stinger",
+    "natureza"
+   ],
+   "sintetizados": [
+    "whoosh",
+    "riser",
+    "sino"
+   ]
+  },
+  "curiosidades": {
+   "musica": [
+    "curiosidade",
+    "misterio",
+    "aventura"
+   ],
+   "sons": [
+    "transicao",
+    "stinger",
+    "natureza",
+    "tecnologia"
+   ],
+   "sintetizados": [
+    "whoosh",
+    "impacto",
+    "riser"
+   ]
+  },
+  "comedia": {
+   "musica": [
+    "comedia",
+    "alegre",
+    "fofa"
+   ],
+   "sons": [
+    "cartoon",
+    "multidao",
+    "transicao"
+   ],
+   "sintetizados": [
+    "whoosh"
+   ]
+  },
+  "alegre": {
+   "musica": [
+    "alegre",
+    "fofa",
+    "relaxante"
+   ],
+   "sons": [
+    "cartoon",
+    "natureza",
+    "magia"
+   ],
+   "sintetizados": []
+  },
+  "aventura": {
+   "musica": [
+    "aventura",
+    "epica"
+   ],
+   "sons": [
+    "natureza",
+    "transicao",
+    "magia",
+    "animais"
+   ],
+   "sintetizados": [
+    "whoosh",
+    "vento"
+   ]
+  },
+  "acao": {
+   "musica": [
+    "acao",
+    "epica"
+   ],
+   "sons": [
+    "explosao",
+    "impacto",
+    "transicao",
+    "cidade"
+   ],
+   "sintetizados": [
+    "impacto",
+    "whoosh",
+    "riser"
+   ]
+  },
+  "drama": {
+   "musica": [
+    "melancolica",
+    "romance"
+   ],
+   "sons": [
+    "clima",
+    "natureza",
+    "cidade"
+   ],
+   "sintetizados": [
+    "chuva",
+    "relogio",
+    "batimento"
+   ]
+  },
+  "romance": {
+   "musica": [
+    "romance",
+    "relaxante"
+   ],
+   "sons": [
+    "natureza",
+    "cidade"
+   ],
+   "sintetizados": []
+  },
+  "scifi": {
+   "musica": [
+    "scifi",
+    "tensa"
+   ],
+   "sons": [
+    "tecnologia",
+    "maquina",
+    "eletrico",
+    "glitch"
+   ],
+   "sintetizados": [
+    "zumbido_luz",
+    "drone",
+    "tv_ligando"
+   ]
+  },
+  "infantil": {
+   "musica": [
+    "fofa",
+    "alegre"
+   ],
+   "sons": [
+    "cartoon",
+    "animais",
+    "magia"
+   ],
+   "sintetizados": []
+  },
+  "retro": {
+   "musica": [
+    "retro"
+   ],
+   "sons": [
+    "interface",
+    "glitch",
+    "cartoon"
+   ],
+   "sintetizados": []
+  }
+ }
+}

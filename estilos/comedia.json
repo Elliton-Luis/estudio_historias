@@ -1,0 +1,31 @@
+{
+  "descricao": "Comedia/leve: cores vivas, transicoes rapidas, musica alegre.",
+  "visual3d": {
+    "modo": "moderno"
+  },
+  "efeitos": {
+    "grao": 0,
+    "vinheta": 0.25,
+    "cintilacao": 0
+  },
+  "legenda": {
+    "fonte": "DejaVu Sans Condensed",
+    "tamanho": 86,
+    "cor": "#f2efe9",
+    "destaque": "#ffe14d",
+    "caixa_alta": true,
+    "contorno": 3
+  },
+  "transicao": "corte",
+  "musica": {
+    "genero": "alegre",
+    "bpm": 118,
+    "tom": "G",
+    "volume": 0.38
+  },
+  "dinamica": {
+    "zoom": 0.07,
+    "tremor_impacto": 0.8
+  },
+  "pixel": 1
+}

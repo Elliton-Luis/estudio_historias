@@ -1,0 +1,47 @@
+{
+  "id": "portaria",
+  "tipo": "porta",
+  "musica": 0.8,
+  "params": {
+    "pes": true,
+    "pes_em": 0,
+    "camera_de": 2.2,
+    "camera_ate": 1.9,
+    "luz_fresta": 0.7,
+    "legenda": "alto",
+    "planos": [
+      [
+        "corrente",
+        0
+      ],
+      [
+        "geral",
+        1.6
+      ],
+      [
+        "fresta",
+        3.6
+      ]
+    ]
+  },
+  "falas": [
+    {
+      "quem": "protagonista",
+      "texto": "Liguei pra portaria",
+      "pausa_antes": 1.2
+    },
+    {
+      "quem": "homem_assustado",
+      "texto": "Senhor, não subiu ninguém, as câmeras mostram o seu corredor vazio",
+      "efeito": "radio",
+      "pausa_antes": 0.1
+    }
+  ],
+  "sons": [
+    {
+      "som": "interfone",
+      "em": 0.1,
+      "volume": 0.7
+    }
+  ]
+}

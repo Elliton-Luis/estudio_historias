@@ -1,0 +1,28 @@
+{
+  "descricao": "Suspense sci-fi cinematografico: laboratorio escuro em tons frios (ciano, azul-aco, ambar), nitido, ritmo agil, musica de misterio.",
+  "efeitos": {
+    "grao": 0.08,
+    "vinheta": 0.56,
+    "cintilacao": 0.02
+  },
+  "legenda": {
+    "fonte": "DejaVu Sans Condensed",
+    "tamanho": 74,
+    "cor": "#f2f5f8",
+    "destaque": "#7ce8ff",
+    "caixa_alta": true,
+    "contorno": 4
+  },
+  "transicao": "corte",
+  "musica": {
+    "genero": "misterio",
+    "bpm": 76,
+    "tom": "A",
+    "volume": 0.22
+  },
+  "dinamica": {
+    "zoom": 0.07,
+    "tremor_impacto": 0.45
+  },
+  "pixel": 2
+}

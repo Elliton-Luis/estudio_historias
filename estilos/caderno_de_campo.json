@@ -1,0 +1,28 @@
+{
+  "descricao": "Naturalista do Oculto / Caderno de Campo: mesa de estudo com luminaria quente, caderno de campo e gravacoes noturnas em P&B (vermelho/amarelo apenas quando o texto pedir), silencio vivo, foley tatil e musica de suspense.",
+  "efeitos": {
+    "grao": 0.14,
+    "vinheta": 0.55,
+    "cintilacao": 0.04
+  },
+  "musica": {
+    "genero": "tensa",
+    "bpm": 68,
+    "tom": "D",
+    "volume": 0.22
+  },
+  "legenda": {
+    "fonte": "DejaVu Sans Mono",
+    "tamanho": 56,
+    "cor": "#e2dac6",
+    "destaque": "#ffffff",
+    "caixa_alta": false,
+    "contorno": 4
+  },
+  "transicao": "corte",
+  "dinamica": {
+    "zoom": 0.02,
+    "tremor_impacto": 0.35
+  },
+  "pixel": 1
+}
