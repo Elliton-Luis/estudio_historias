@@ -1,0 +1,22 @@
+titulo: Por que 90% dos Projetos Param na Terceira Semana
+transicao: dissolve
+transicao_frames: 15
+destaque: #e8b949
+
+=== capa_capitulo | numero="CAPITULO 01" | titulo="O Mito da Motivacao" | subtitulo="Por que consistencia vence intensidade" | transicao=dissolve ===
+Todo mundo comeca um projeto novo cheio de energia. Mas em poucas semanas, a maioria simplesmente para.
+
+=== dado_destaque | valor="92%" | rotulo="das metas anuais nao passam do terceiro mes" | contexto="O problema quase nunca e falta de vontade." | transicao=deslizar_cima ===
+Estatisticas mostram que noventa e dois por cento das metas anuais nao passam do terceiro mes.
+
+=== imagem_cheia | imagem=imagens/mesa_foco.jpg | legenda="Ambiente simples reduz o atrito de comecar" | movimento=zoom_in | transicao=zoom_suave ===
+Quando voce tem apenas duas horas livres por dia, qualquer atrito tecnico ou ferramenta complicada faz voce desistir antes de produzir.
+
+=== lista_topicos | titulo="Os 3 pilares de um fluxo que funciona" | itens="Roteiro direto ao ponto;Modelos visuais padronizados;Sincronizacao automatica pelo audio" | transicao=deslizar_lado ===
+Por isso o sistema precisa de tres pilares: roteiro direto ao ponto, modelos visuais padronizados e sincronizacao automatica pelo seu audio.
+
+=== imagem_texto | imagem=imagens/relogio_tempo.jpg | titulo="Menos edicao, mais historia" | texto="Voce foca na pesquisa e na narracao. O visual entra no ritmo exato da sua voz." | lado=direita | transicao=deslizar_cima ===
+Assim voce gasta sua energia na pesquisa e na gravacao, enquanto o video monta no ritmo exato da sua voz.
+
+=== frase_impacto | texto="Consistencia nao vem de inspiracao. Vem de um sistema sem atrito." | destaque="sistema atrito" | transicao=dissolve ===
+Porque no fim das contas, consistencia nao vem de inspiracao. Vem de um sistema sem atrito.

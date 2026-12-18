@@ -1,0 +1,25 @@
+titulo: Como Tomas de Aquino Converteu Aristoteles
+transicao: dissolve
+transicao_frames: 15
+destaque: #e8b949
+
+=== cenario_animado | cenario=terremoto_europa | subtitulo="SECULO XIII • EUROPA" | titulo="O Terremoto Intelectual" | transicao=dissolve ===
+No século XIII, a Europa enfrentava um terremoto intelectual.
+
+=== cenario_animado | cenario=debate_igreja | titulo="A reacao natural era proibir." | transicao=zoom_suave ===
+Os textos perdidos de Aristóteles tinham acabado de voltar ao Ocidente — trazidos por pensadores árabes e judeus — e causaram pânico. Para muitos líderes da Igreja, aquela filosofia pagã era uma ameaça mortal: um mundo eterno, sem espaço para a criação divina, movido apenas pela lógica fria. A reação natural era proibir.
+
+=== frase_impacto | texto="Ele nao quis queimar o filosofo; quis ouvi-lo." | destaque="ouvi-lo" | transicao=deslizar_cima ===
+Mas um homem escolheu o caminho oposto. Ele não quis queimar o filósofo; quis ouvi-lo.
+
+=== cenario_animado | cenario=aquino_estudo | titulo="Fe + Razao" | subtitulo="A verdade descoberta pela razao nunca contradiz a fe." | transicao=deslizar_lado ===
+Tomás de Aquino olhou para a obra de Aristóteles e entendeu algo que quase ninguém teve coragem de admitir: se toda verdade vem de Deus, então uma verdade descoberta pela razão humana nunca pode contradizer a fé.
+
+=== lista_topicos | titulo="Com paciencia cirurgica" | itens="Separou o erro do acerto;Traduziu conceitos e refez argumentos;Mostrou que a razao era o alicerce do sagrado" | transicao=deslizar_cima ===
+Com paciência cirúrgica, ele entrou no maior debate do seu tempo. Separou o erro do acerto, traduziu conceitos, refez argumentos e mostrou que a razão não era inimiga do sagrado — ela era o alicerce. Ele pegou o pensador pagão mais temido da Idade Média e o batizou intelectualmente.
+
+=== frase_impacto | texto="Foi assim que Tomas de Aquino converteu Aristoteles." | destaque="Tomas Aquino Aristoteles" | transicao=zoom_suave ===
+Foi assim que Tomás de Aquino converteu Aristóteles.
+
+=== cenario_animado | cenario=catedral_dialogo | titulo="Voce nao precisa desligar o cerebro para entrar numa catedral." | transicao=dissolve ===
+E ao fazer isso, mudou para sempre a história do Ocidente. Mostrou que você não precisa desligar o cérebro para entrar numa catedral — e que, às vezes, a forma mais profunda de defender uma ideia é tendo coragem de dialogar com o seu maior adversário.

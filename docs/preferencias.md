@@ -41,6 +41,7 @@ Estrutura padrão dos vídeos, incluindo minidocumentários (2026-11-29):
 - Todas as vozes do catalogo (Magpie e Kokoro) foram ouvidas e aprovadas em 2026-11-20, cada uma no seu papel.
 
 ## Visual
+- **Composição e ritmo (2026-12-10):** preservar a clareza do conteúdo, mas variar a forma de mostrá-lo. Por exemplo, abrir com um detalhe em movimento e revelar o contexto no corte seguinte. A narração deve guiar a descoberta: levantar a pergunta e dar tempo para perceber a resposta na imagem.
 - **Cold Storage #003 (2026-11-22)**: manter o canídeo e as cenas de CFTV com aparência de desenho 2D plano, evitando sombreado volumétrico e ampliação em perspectiva na investida.
 - **Épico 2D (2026-11-21)**: tom sério e solene, humanos detalhados, cores lavadas, cenário distante desfocado com efeitos de fundo. Só som ambiente e sonoplastia; sem música.
 - Gosta de videos dinamicos: cortes a cada 1.5-3 s, zoom, camera mudando (2026-11-20: "deixe mais dinamico").

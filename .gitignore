@@ -18,5 +18,8 @@ series/testes/*
 series/**/build/
 series/**/*.mp4
 series/**/.compilado
+longo/**/build/
+longo/**/*.mp4
+longo/**/*.wav
 out/
 src/video/gerado/
