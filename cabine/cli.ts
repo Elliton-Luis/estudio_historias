@@ -19,7 +19,7 @@ import { carregarPerfil, listarPerfis } from '../engine/perfis_loader.ts';
 import { montarPromptExterno } from '../engine/roteiro/gerador.ts';
 import { extrairTextoLocucaoElevenLabs, interpretarRoteiro } from '../engine/roteiro/parser.ts';
 import { listarSonsDisponiveis, validarRoteiroContraPerfil } from '../engine/roteiro/validar.ts';
-import { listarCenasDoPerfil, listarTodasCenas } from '../perfis/registro_cenas.ts';
+import { listarCenasDoPerfil, listarTodasCenas } from '../perfis/catalogo_cenas.ts';
 
 function parsearFlags(args: string[]): { pos: string[]; flags: Record<string, string | boolean> } {
   const pos: string[] = [];

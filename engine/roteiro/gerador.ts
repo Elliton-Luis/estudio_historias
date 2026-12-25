@@ -1,4 +1,4 @@
-import { listarCenasDoPerfil } from '../../perfis/registro_cenas.ts';
+import { listarCenasDoPerfil } from '../../perfis/catalogo_cenas.ts';
 import type {
   AdaptadorTexto,
   MensagemChat,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { continueRender, delayRender } from 'remotion';
+import { continueRender, delayRender, staticFile } from 'remotion';
 
 const FONTES_OFL: { familia: string; arquivo: string; peso?: string; stretch?: string }[] = [
   { familia: 'ArchivoDoc', arquivo: 'Archivo-Variable.ttf', peso: '100 900', stretch: '62% 125%' },
@@ -24,11 +24,11 @@ export function carregarFontesPerfis(): Promise<void> {
   if (!promessaFontes) {
     promessaFontes = Promise.all(
       FONTES_OFL.map(async (f) => {
-        const url = new URL(`../../assets/fontes/${f.arquivo}`, import.meta.url).href;
+        const url = staticFile(`fontes/${f.arquivo}`);
         const face = new FontFace(f.familia, `url(${url})`, {
           style: 'normal',
           weight: f.peso ?? '400',
-          stretch: f.stretch,
+          ...(f.stretch ? { stretch: f.stretch } : {}),
         });
         const ok = await face.load();
         document.fonts.add(ok);

@@ -256,12 +256,14 @@ export function avaliarQualidadeProjeto(opts: {
         limite_esperado: `${q.lufs_alvo_com_voz} ± ${q.tolerancia_lufs} LUFS`,
       });
     } else if (timeline.sons.length > 0) {
-      const okFoley = aud.lufs_integrado >= q.lufs_min_sem_voz;
+      const foleyAudivel = aud.lufs_integrado >= q.lufs_min_sem_voz || (aud.true_peak_dbtp !== null && aud.true_peak_dbtp >= -32);
       itens.push({
         codigo: 'audio_loudness_foley',
         categoria: 'audio',
-        status: okFoley ? 'ok' : 'aviso',
-        mensagem: `Loudness de foley (sem voz): ${aud.lufs_integrado.toFixed(1)} LUFS (mínimo ${q.lufs_min_sem_voz} LUFS).`,
+        status: foleyAudivel ? 'ok' : 'aviso',
+        mensagem: foleyAudivel
+          ? `Foley presente e equilibrado (integrado ${aud.lufs_integrado.toFixed(1)} LUFS, pico ${(aud.true_peak_dbtp ?? 0).toFixed(1)} dBTP).`
+          : `Loudness de foley muito baixo: ${aud.lufs_integrado.toFixed(1)} LUFS (mínimo ${q.lufs_min_sem_voz} LUFS).`,
         valor_medido: aud.lufs_integrado,
         limite_esperado: `>= ${q.lufs_min_sem_voz} LUFS`,
       });

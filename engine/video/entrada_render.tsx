@@ -1,12 +1,11 @@
 import { Composition, registerRoot } from 'remotion';
 import type { TimelineProjeto } from '../contratos.ts';
-import { criarFormatoVideo } from '../roteiro/parser.ts';
 import { Projeto2D } from './composicao.tsx';
 
 const VAZIA: TimelineProjeto = {
   titulo: '',
   perfil: 'colagem_editorial',
-  formato: criarFormatoVideo('9:16', 24),
+  formato: { proporcao: '9:16', largura: 1080, altura: 1920, fps: 24 },
   duracao: 1,
   tema: {
     eh_claro: false,

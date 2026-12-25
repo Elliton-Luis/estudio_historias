@@ -4,52 +4,48 @@ Regras para qualquer agente de IA neste projeto. Nenhuma integração com um age
 
 ## Contexto
 
-Estudio de historias em video: o usuario descreve ideia + estilo (ou cola um roteiro) no chat; o agente escreve
-`roteiro.txt` e gera o mp4 vertical (1080x1920). Nao ha editor humano: o video sai inteiro do codigo.
+Estúdio modular de vídeos e documentários **100% 2D** (9:16 vertical e 16:9 horizontal), organizado rigorosamente em **3 camadas independentes**:
+1. **`engine/`** — Núcleo técnico agnóstico de estilos (parser em memória, contratos plugáveis, alinhamento de áudio externo ElevenLabs + fallback TTS, mixagem 48 kHz, render incremental por segmento com prévia inteligente, validação automática de qualidade e limpeza seletiva de fábrica). **Nunca coloque `if (perfil === ...)` na `engine/`.**
+2. **`perfis/`** — Video Profiles fechados e previsíveis (`perfil.json` + `REGRAS.md` estrito + cenas 2D). Novos perfis são adicionados criando uma pasta em `perfis/` sem alterar a `engine/`.
+3. **`cabine/`** — Interface web local moderna (`http://localhost:3000`) e CLI unificado.
 
-## Antes de qualquer video, leia (nesta ordem)
+## Antes de qualquer vídeo, leia (nesta ordem)
 
-1. `docs/guia_agente.md`: fluxo completo, formato do roteiro, regras de qualidade, armadilhas ja vividas.
-2. `docs/formatos/README.md`: consulte se o pedido mencionar um dos formatos.
-3. `docs/preferencias.md`: histórico criativo das séries originais; só aplique quando relevante ao pedido.
-4. `docs/arquitetura.md`: so se for mudar o pipeline. `docs/formato_episodio.md`: formato JSON interno.
+1. `docs/guia_agente.md`: fluxo completo `input/ -> projetos/ -> output/`, formato do `roteiro.txt`, pausa para ElevenLabs e regras de qualidade.
+2. `docs/formatos/README.md` e `perfis/<id>/REGRAS.md`: regras limitantes de cada perfil.
+3. `docs/preferencias.md`: histórico criativo e preferências do usuário.
+4. `docs/arquitetura.md`: contratos, máquina de estados (`manifesto.json`) e detalhes da engine.
 
 ## Comandos
 
 ```bash
-npm run -s roteiro -- prompt "ideia"          # instruções e catálogo para chat externo ou agente
-npm run -s roteiro -- validar resposta.txt    # sem render ou gravação
-npm run -s roteiro -- importar resposta.txt   # grava o episódio; imprime a pasta
-npm run -s referencia [-- cenas|sons|efeitos|estilos]   # o que existe (nao leia src/ para isso)
-npm run -s biblioteca -- genero <genero>      # trilhas e sons de um genero (CC0); -- busca <palavra>, -- baixar <cat>
-npm run -s conferir -- series/<serie>/<ep>    # folha de contato: leia so build/conferir.jpg
-npm run -s produzir -- series/<serie>/<ep>    # mp4 final (so refaz o que mudou)
-npm run -s volume -- series/<serie>/<ep>      # mede fala x fundo, quando há pausas suficientes
+npm run cabine                                              # sobe a Cabine Web moderna em http://localhost:3000
+npm run -s cli -- perfis                                    # lista perfis disponíveis
+npm run -s cli -- referencia [cenas|sons] [--perfil=<id>]   # catálogo de cenas 2D e sons
+npm run -s roteiro -- prompt "tema" --perfil=<id>           # instruções estritas do perfil para chat externo
+npm run -s roteiro -- validar roteiro.txt --perfil=<id>     # valida sintaxe e limites do perfil sem gravar
+npm run -s cli -- criar --perfil=<id> [--tema="..."]        # cria projeto (ingere e limpa input/ automaticamente)
+npm run -s cli -- anexar-audio <id_projeto> [<audio.mp3>]   # anexa áudio ElevenLabs (ou puxa de input/)
+npm run -s conferir -- <id_projeto> [--cena=<id_cena>]      # prévia incremental + folha de contato + qualidade.json
+npm run -s produzir -- <id_projeto>                         # MP4 definitivo 100% lossless + qualidade.json
+npm run -s qualidade -- <id_projeto>                        # exibe métricas LUFS, True Peak, YAVG e margem fala×fundo
+npm run -s aprovar -- <id_projeto>                          # promove assets reutilizáveis e apaga intermediarios/
+npm run -s limpar -- [--escopos=...] [--simular]            # limpeza seletiva / modelo de fábrica
 npm test && npm run -s typecheck
 ```
 
-## Regras de codigo
+## Regras de código
 
-- TypeScript roda direto no Node (type stripping): imports com extensao `.ts`/`.tsx`, `import type` para tipos, sem `enum`/`namespace`.
-- Animacao SEMPRE derivada de `useCurrentFrame()`. Nunca `useFrame` do R3F, `Math.random()` ou `Date.now()`; use `random(seed)` do Remotion.
-- Cena nova = `src/video/cenas/<tipo>.tsx` (export default + `export const exemplo` + bloco `// params:`) + registro em `cenas/registro.ts`.
-- Episodios: edite so `series/<serie>/<ep>/roteiro.txt`; `episodio.json` e `cenas/*.json` sao gerados.
-- Etapas independentes: audio nao depende do video e vice-versa.
-- Blocos 3D em `src/video/three/`; blocos 2D reutilizaveis (ex.: criaturas) em `src/video/componentes/`.
-- Efeito sonoro novo = funcao com docstring em `src/audio/sfx.py` registrada em `EFEITOS`, ou um .wav em `assets/sons/`.
-- Efeito de voz novo = `src/audio/efeitos_voz.py` (com comentario acima) + nome em `EFEITOS_VOZ` (`src/roteiro/tipos.ts`).
-- Nunca ler nem exibir o conteudo de `.env` (chave da NVIDIA).
-- Nomes em snake_case e portugues, seguindo o padrao existente.
+- **Foco 100% 2D:** não reintroduzir `three.js` / R3F sem pedido explícito do usuário.
+- **TypeScript direto no Node (type stripping):** imports com extensão `.ts`/`.tsx`, `import type` para tipos, sem `enum`/`namespace`. Código executado no Node (`engine/`, `cabine/`) nunca importa `.tsx` diretamente (metadados de cenas ficam em `perfis/catalogo_cenas.ts`; componentes React `.tsx` ficam em `perfis/registro_cenas.ts`, carregado pelo bundle do Remotion).
+- **Animação determinística:** sempre derivada de `useCurrentFrame()` e `random(seed)` do Remotion (nunca `Math.random()` ou `Date.now()`).
+- **Sem arquivos JSON gerados para roteiro:** `roteiro.txt` é lido direto em memória; o estado da produção vive exclusivamente em `manifesto.json` e o relatório técnico em `qualidade.json`.
+- **Armazenamento limpo:** `input/` fica sempre vazio após ingestão; `aprovar` apaga apenas `intermediarios/`, preservando `roteiro.txt`, `originais/`, `audio_final.wav`, `qualidade.json`, `manifesto.json` e o entregável em `output/<perfil>/`.
+- **Segurança:** nunca ler nem exibir o conteúdo de `.env`. Nomes em `snake_case` e português.
 
-## Nao fazer
+## Não fazer
 
-- Nao versionar `build/`, mp4, `.venv`, `node_modules` ou modelos TTS.
-- Nao adicionar servicos pagos ou que exigem conta sem autorizacao.
-- Nada de musica, imagem, fonte ou marca de terceiros: tudo livre de direitos.
-- Nao declarar que o audio/video esta bom sem dizer que nao foi ouvido/assistido; mostre os numeros de `volume`.
-
-## Aprendizado continuo
-
-- Usuario aprovou um video? Registre o formato em `docs/formatos/`.
-- Usuario deu uma preferencia? Anote em `docs/preferencias.md` com a data.
-- Errou algo que outro agente tambem erraria? Acrescente em "Armadilhas" no `docs/guia_agente.md`.
+- Não versionar `projetos/`, `output/`, `input/*`, `out/`, `.mp4`, `.mkv`, `.venv`, `node_modules` ou modelos TTS.
+- Não adicionar serviços pagos ou que exigem conta sem autorização.
+- Nada de música, imagem, fonte ou marca com direitos restritos: apenas fontes OFL, foley próprio e mídias livres (CC0 / Domínio Público / CC-BY com origem registrada).
+- Não declarar que um vídeo está aprovado apenas porque renderizou: confira e mostre os números de `qualidade` e informe explicitamente que o vídeo/áudio não foi assistido/ouvido por humano.

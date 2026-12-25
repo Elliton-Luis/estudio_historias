@@ -1,17 +1,10 @@
-# Formatos de video
+# Perfis de Vídeo 2D (Video Profiles)
 
-Moldes prontos. **Validado** = o usuario aprovou; siga os itens fixos sem mudar.
-**Rascunho** = feito mas sem aprovacao explicita; use como ponto de partida.
+Cada perfil vive em `perfis/<id>/` com seu contrato técnico (`perfil.json`) e suas diretrizes editoriais estritas (`REGRAS.md`). Novos perfis podem ser adicionados criando uma nova pasta em `perfis/` sem modificar a `engine/`.
 
-| formato | status | estilo | referencia | quando usar |
-|---|---|---|---|---|
-| [colagem_editorial](colagem_editorial.md) | validado 2026-12-25 | `colagem_editorial` | `exemplos/colagem_editorial.txt` | documentários explicativos, economia, notícias e história em colagem de papel, carimbos, balança/gráficos e foley tátil (com ou sem voz) |
-| [analog_horror](analog_horror.md) | validado 2026-11-20 | `analog_horror` | `series/avisos_noturnos/ep01` | "se voce perceber X, nao faca Y": lista de regras, P&B, VHS |
-| [caderno_de_campo](caderno_de_campo.md) | validado 2026-11-20 | `caderno_de_campo` | `series/caderno_campo/ep01` | naturalista do oculto: mesa de campo com luminaria, gravacao noturna P&B, foley tatil, sem trilha dramatica |
-| [fitas_governamentais](fitas_governamentais.md) | validado 2026-11-22 | `fitas_governamentais` | `series/fitas_governamentais_en/ep01` e `ep02` | fitas VHS governamentais em inglês (1988-1995), 4:3, aviso `SEIZED AUDIO RECORDINGS`, despacho 911, câmeras P&B e balanço final |
-| [fita_encontrada](fita_encontrada.md) | rascunho | `analog_fita` | `series/defesa_civil/ep01` | analog horror com diretrizes oficiais + gravacao caseira + criatura |
-| [vhs_perdido](vhs_perdido.md) | rascunho | `vhs_perdido` | `series/experimentos/ep01` | experimento/laboratorio, VHS colorido, cenas detalhadas |
-| [curiosidades](curiosidades.md) | rascunho | `documentario_pixel` | `series/ilha_proibida/ep01` | documentario curto de lugar/fato curioso |
-| [épico 2D](epico_2d.md) | rascunho 2026-11-21 | `epico_2d` | `series/vila_cinzas/ep01` | desenho humano detalhado, cor lavada, paralaxe, ambiente sem música |
-
-Para registrar um formato novo: copie `analog_horror.md`, preencha e adicione a linha aqui.
+| Perfil (`id`) | Proporção padrão | Identidade visual e quando usar | Regras estritas |
+|---|---|---|---|
+| `colagem_editorial` | `9:16` (aceita `16:9`) | Mesa analógica de papel (`#F1ECE1` / `#FAF7F1`), recortes, carimbos, balança/gráficos, `Archivo` + `DM Serif Display` e foley tátil automático (com ou sem voz). Veja também [colagem_editorial.md](colagem_editorial.md). | `perfis/colagem_editorial/REGRAS.md` |
+| `documentario_escuro` | `16:9` (aceita `9:16`) | Documentário cinematográfico escuro (`#0B0D12`) com destaque ouro (`#E8B949`), `Barlow Condensed` + `Oswald` + `EB Garamond` e fotos com Ken Burns suave. | `perfis/documentario_escuro/REGRAS.md` |
+| `arquivo_historico` | `16:9` (aceita `9:16`) | Dossiê investigativo sobre mesa escura (`#171411`), fotografias em ficha creme (`#E6DEC8`), `Cinzel` + `Special Elite` + grão fino 1080p. | `perfis/arquivo_historico/REGRAS.md` |
+| `minimalista_dados` | `9:16` (aceita `16:9`) | Grade técnica escura (`#0E1318`) com destaque ciano (`#38BDF8`), `Archivo` + `IBM Plex Mono`, foco em indicadores, economia e tecnologia. | `perfis/minimalista_dados/REGRAS.md` |

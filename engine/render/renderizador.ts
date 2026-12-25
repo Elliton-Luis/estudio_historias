@@ -16,9 +16,9 @@ import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { bundle } from '@remotion/bundler';
 import { openBrowser, renderMedia, selectComposition } from '@remotion/renderer';
-import { caminhoRelativoFonteCena } from '../../perfis/registro_cenas.ts';
+import { caminhoRelativoFonteCena } from '../../perfis/catalogo_cenas.ts';
 import { gerarLegendasAss } from '../audio/legendas_ass.ts';
-import { DIR_ENGINE, DIR_PERFIS, RAIZ } from '../caminhos.ts';
+import { DIR_ASSETS, DIR_ENGINE, DIR_PERFIS, RAIZ } from '../caminhos.ts';
 import type { CenaTimeline, QuadroSegmentoPreview, TimelineProjeto } from '../contratos.ts';
 
 type Gl = 'angle' | 'swangle' | 'egl' | 'swiftshader' | 'vulkan';
@@ -67,7 +67,19 @@ function prepararPublicDirProjeto(
   pastaIntermediarios: string,
 ): string {
   const pub = path.join(pastaIntermediarios, 'public');
-  mkdirSync(pub, { recursive: true });
+  const pubFontes = path.join(pub, 'fontes');
+  mkdirSync(pubFontes, { recursive: true });
+
+  const origemFontes = path.join(DIR_ASSETS, 'fontes');
+  if (existsSync(origemFontes)) {
+    for (const arq of readdirSync(origemFontes)) {
+      if (!arq.endsWith('.ttf')) continue;
+      const destFonte = path.join(pubFontes, arq);
+      if (!existsSync(destFonte)) {
+        copyFileSync(path.join(origemFontes, arq), destFonte);
+      }
+    }
+  }
   for (const c of timeline.cenas) {
     const img = typeof c.params.imagem === 'string' ? c.params.imagem.trim() : '';
     if (!img || /^(https?:|data:|file:)/.test(img) || path.isAbsolute(img) || img.includes('..')) continue;
