@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import type { ConfigLegendaPerfil, FalaTimeline } from '../engine/contratos.ts';
 import {
   DocAberturaComp,
   DocCitacaoComp,
@@ -7,6 +8,7 @@ import {
   DocFotoTextoComp,
   DocTopicosComp,
 } from './_base/cenas_documentario.tsx';
+import { LegendaTiraPapel } from './_base/legenda_perfil.tsx';
 import type { ExemploCena, PropsCena } from './_base/params.ts';
 import * as colagem_balanca from './colagem_editorial/cenas/colagem_balanca.tsx';
 import * as colagem_duelo from './colagem_editorial/cenas/colagem_duelo.tsx';
@@ -260,4 +262,30 @@ export function listarCenasDoPerfil(tiposPermitidos: string[]): EspecificacaoCen
   return tiposPermitidos
     .map((t) => CATALOGO_CENAS[t])
     .filter((c): c is EspecificacaoCena => Boolean(c));
+}
+
+const ARQUIVOS_FONTE_CENA: Record<string, string> = {
+  colagem_duelo: 'colagem_editorial/cenas/colagem_duelo.tsx',
+  colagem_jornal: 'colagem_editorial/cenas/colagem_jornal.tsx',
+  colagem_pilares: 'colagem_editorial/cenas/colagem_pilares.tsx',
+  colagem_balanca: 'colagem_editorial/cenas/colagem_balanca.tsx',
+  colagem_sintese: 'colagem_editorial/cenas/colagem_sintese.tsx',
+  termostato: 'colagem_editorial/cenas/termostato.tsx',
+  doc_abertura: '_base/cenas_documentario.tsx',
+  doc_citacao: '_base/cenas_documentario.tsx',
+  doc_topicos: '_base/cenas_documentario.tsx',
+  doc_dado: '_base/cenas_documentario.tsx',
+  doc_foto_cheia: '_base/cenas_documentario.tsx',
+  doc_foto_texto: '_base/cenas_documentario.tsx',
+};
+
+export function caminhoRelativoFonteCena(tipo: string): string {
+  return ARQUIVOS_FONTE_CENA[tipo] ?? '_base/cenas_documentario.tsx';
+}
+
+export function obterOverlayLegendaReact(
+  modo: ConfigLegendaPerfil['modo'],
+): ComponentType<{ falas: FalaTimeline[]; config: ConfigLegendaPerfil }> | null {
+  if (modo === 'tira_papel') return LegendaTiraPapel;
+  return null;
 }
