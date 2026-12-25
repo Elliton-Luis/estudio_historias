@@ -100,3 +100,28 @@ test('CLI exporta prompt independente e valida uma resposta de chat via stdin', 
   assert.equal(invalido.status, 1);
   assert.match(invalido.stderr, /tipo "nao_existe" nao existe/);
 });
+
+test('perfil colagem_editorial isola cenas editoriais no prompt, valida roteiro sem voz e injeta foley automatico', async () => {
+  const { sonsUsados } = await import('../src/pipeline/timeline.ts');
+  const rodar = (args: string[], input?: string) => spawnSync(process.execPath, ['src/cli/roteiro.ts', ...args], { encoding: 'utf8', input });
+
+  const prompt = rodar(['prompt', 'Selic sobe para conter inflacao', '--estilo=colagem_editorial', '--sem-voz']);
+  assert.equal(prompt.status, 0, prompt.stderr);
+  assert.match(prompt.stdout, /\[colagem_duelo\]/);
+  assert.match(prompt.stdout, /\[colagem_jornal\]/);
+  assert.match(prompt.stdout, /\[colagem_pilares\]/);
+  assert.match(prompt.stdout, /\[colagem_balanca\]/);
+  assert.match(prompt.stdout, /\[colagem_sintese\]/);
+  assert.doesNotMatch(prompt.stdout, /\[cctv_corredor\]/);
+
+  const exemploColagem = readFileSync('exemplos/colagem_editorial.txt', 'utf8');
+  const validado = rodar(['validar', 'exemplos/colagem_editorial.txt', '--estilo=colagem_editorial', '--sem-voz']);
+  assert.equal(validado.status, 0, validado.stderr);
+
+  const { importarRoteiro } = await import('../src/roteiro/gerar.ts');
+  const { ep } = importarRoteiro(exemploColagem, 'colagem_editorial', true);
+  const sons = sonsUsados(ep);
+  for (const s of ['papel_deslizando', 'papel_pousando', 'ticker_bolsa', 'regua_mesa', 'balanca_metal', 'carimbo_borracha', 'sino_fechamento']) {
+    assert.ok(sons.includes(s), `esperava foley automatico "${s}" em [${sons.join(', ')}]`);
+  }
+});

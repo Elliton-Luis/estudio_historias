@@ -1,0 +1,13 @@
+Fontes tipográficas abertas e livres de direitos (SIL Open Font License 1.1 / Apache 2.0):
+
+- Archivo (Archivo-Variable.ttf) — SIL OFL 1.1 — Omnibus-Type
+- Barlow Condensed ExtraBold (BarlowCondensed-ExtraBold.ttf) — SIL OFL 1.1 — Jeremy Tribby
+- Cinzel (Cinzel-Variable.ttf) — SIL OFL 1.1 — Natanael Gama
+- Courier Prime Bold (CourierPrime-Bold.ttf) — SIL OFL 1.1 — Quote-Unquote Apps
+- DM Serif Display (DMSerifDisplay-Regular.ttf) — SIL OFL 1.1 — Colophon Foundry / Google
+- EB Garamond (EBGaramond-Variable.ttf) — SIL OFL 1.1 — Georg Duffner & Octavio Pardo
+- IBM Plex Mono Bold (IBMPlexMono-Bold.ttf) — SIL OFL 1.1 — IBM Corp.
+- Oswald (Oswald-Variable.ttf) — SIL OFL 1.1 — Vernon Adams, Kalapi Gajjar, Cyreal
+- Share Tech Mono (ShareTechMono-Regular.ttf) — SIL OFL 1.1 — Carrois Apostrophe
+- Special Elite (SpecialElite-Regular.ttf) — Apache License 2.0 — Astigmatic
+- VT323 (VT323-Regular.ttf) — SIL OFL 1.1 — Peter Hull

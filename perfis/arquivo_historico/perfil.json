@@ -1,0 +1,81 @@
+{
+  "id": "arquivo_historico",
+  "nome": "Arquivo Histórico & Dossiê Investigativo",
+  "descricao": "Mesa escura de arquivo com fotografias em ficha creme envelhecida, etiquetas datilografadas em Special Elite, títulos clássicos em Cinzel e grão fino 1080p.",
+  "proporcao_padrao": "16:9",
+  "fps_padrao": 24,
+  "grao_1080p": 0.1,
+  "vinheta": 0.42,
+  "transicao_padrao": "dissolve",
+  "exige_fala_por_padrao": true,
+  "tema": {
+    "eh_claro": false,
+    "fundo": "#171411",
+    "fundo_secundario": "#241F19",
+    "superficie": "rgba(232, 223, 200, 0.06)",
+    "borda": "rgba(200, 155, 75, 0.32)",
+    "texto": "#EDE5D5",
+    "texto_suave": "#B5AA96",
+    "destaque": "#C89B4B",
+    "destaque_secundario": "#9E2A22",
+    "fonte_chapeu": "\"SpecialEliteDoc\", monospace",
+    "fonte_titulo": "\"CinzelDoc\", Georgia, serif",
+    "fonte_numero": "\"CinzelDoc\", Georgia, serif",
+    "fonte_corpo": "\"EBGaramondDoc\", Georgia, serif",
+    "peso_titulo": 700,
+    "peso_corpo": 500,
+    "caixa_alta_chapeu": true,
+    "textura": "mesa_arquivo",
+    "moldura_foto": "ficha_arquivo"
+  },
+  "legenda": {
+    "modo": "editorial_limpa",
+    "fonte": "Special Elite",
+    "tamanho": 54,
+    "cor": "#EDE5D5",
+    "destaque": "#C89B4B",
+    "caixa_alta": false,
+    "contorno": 3
+  },
+  "cenas_permitidas": [
+    "doc_abertura",
+    "doc_foto_cheia",
+    "doc_foto_texto",
+    "doc_citacao",
+    "doc_topicos",
+    "doc_dado",
+    "colagem_jornal"
+  ],
+  "foley_padrao": {
+    "doc_abertura": [
+      { "som": "papel_deslizando", "em_s": 0.0, "volume": 0.18 }
+    ],
+    "doc_foto_cheia": [
+      { "som": "papel_pousando", "em_s": 0.1, "volume": 0.18 }
+    ],
+    "doc_foto_texto": [
+      { "som": "papel_pousando", "em_s": 0.1, "volume": 0.16 },
+      { "som": "teclado", "em_s": 0.35, "volume": 0.1, "duracao_s": 0.6 }
+    ],
+    "colagem_jornal": [
+      { "som": "papel_deslizando", "em_s": 0.0, "volume": 0.22 },
+      { "som": "carimbo_borracha", "em_fracao": 0.56, "max_em_s": 2.45, "volume": 0.32 }
+    ]
+  },
+  "qualidade": {
+    "lufs_alvo_com_voz": -16.0,
+    "tolerancia_lufs": 1.8,
+    "lufs_min_sem_voz": -45.0,
+    "true_peak_max_dbtp": -1.0,
+    "margem_min_fala_fundo_db": 6.0,
+    "brilho_min_yavg": 14,
+    "brilho_max_yavg": 200,
+    "min_cenas": 3,
+    "max_cenas": 30,
+    "max_chars_param": {
+      "titulo": 62,
+      "subtitulo": 110,
+      "texto": 145
+    }
+  }
+}

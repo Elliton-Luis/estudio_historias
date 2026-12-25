@@ -1,0 +1,17 @@
+titulo: A Arquitetura da Decisão sob Incerteza
+perfil: documentario_escuro
+formato: 16:9
+
+@narrador: kokoro pm_alex | vel 1.05 | idioma pt-br
+
+== abertura doc_abertura | dissolve 4.5s | chapeu="CAPÍTULO 01" titulo="A Arquitetura da Decisão" subtitulo="Por que grandes instituições travam diante do risco — e como destravam"
+narrador: Grandes decisões raramente falham por falta de dados. Elas falham por excesso de ruído.
+
+== dado_central doc_dado | dissolve 5.0s | valor="73%" rotulo="das reversões de mercado ocorrem antes da medida entrar em vigor" contexto="Expectativa coordenada move preços antes da execução."
+narrador: Quase três quartos do ajuste acontecem no instante em que a direção fica clara.
+
+== pilares doc_topicos | dissolve 6.0s | titulo="Os três sinais que reduzem incerteza" itens="Diagnóstico explícito do problema;Regra previsível de decisão;Responsáveis técnicos definidos"
+narrador: Quando diagnóstico, regra e comando aparecem juntos, o prêmio de risco cede lugar ao planejamento.
+
+== fechamento doc_citacao | dissolve 5.0s | texto="Previsibilidade não elimina o risco. Ela permite calculá-lo." destaque="previsibilidade calculá-lo" autor="Síntese Editorial"
+narrador: Previsibilidade não elimina o risco. Ela permite calculá-lo.

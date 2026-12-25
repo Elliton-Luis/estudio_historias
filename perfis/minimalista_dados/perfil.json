@@ -1,0 +1,71 @@
+{
+  "id": "minimalista_dados",
+  "nome": "Minimalista Moderno — Dados & Economia",
+  "descricao": "Grade técnica escura e limpa com moldura geométrica de precisão, tipografia Archivo + IBM Plex Mono e destaque ciano para indicadores econômicos e tecnologia.",
+  "proporcao_padrao": "9:16",
+  "fps_padrao": 24,
+  "grao_1080p": 0,
+  "vinheta": 0.2,
+  "transicao_padrao": "deslizar_cima",
+  "exige_fala_por_padrao": true,
+  "tema": {
+    "eh_claro": false,
+    "fundo": "#0E1318",
+    "fundo_secundario": "#161F28",
+    "superficie": "rgba(56, 189, 248, 0.05)",
+    "borda": "rgba(138, 153, 168, 0.24)",
+    "texto": "#F2F5F8",
+    "texto_suave": "#90A0B0",
+    "destaque": "#38BDF8",
+    "destaque_secundario": "#2EA074",
+    "fonte_chapeu": "\"IBMPlexMonoDoc\", monospace",
+    "fonte_titulo": "\"ArchivoDoc\", sans-serif",
+    "fonte_numero": "\"IBMPlexMonoDoc\", monospace",
+    "fonte_corpo": "\"ArchivoDoc\", sans-serif",
+    "peso_titulo": 800,
+    "peso_corpo": 450,
+    "caixa_alta_chapeu": true,
+    "textura": "grade_tecnica",
+    "moldura_foto": "geometrica_limpa"
+  },
+  "legenda": {
+    "modo": "editorial_limpa",
+    "fonte": "Archivo",
+    "tamanho": 58,
+    "cor": "#F2F5F8",
+    "destaque": "#38BDF8",
+    "caixa_alta": false,
+    "contorno": 3
+  },
+  "cenas_permitidas": [
+    "doc_abertura",
+    "doc_dado",
+    "doc_topicos",
+    "doc_foto_texto",
+    "doc_foto_cheia",
+    "doc_citacao"
+  ],
+  "foley_padrao": {
+    "doc_dado": [
+      { "som": "ticker_bolsa", "em_s": 0.06, "volume": 0.16 }
+    ],
+    "doc_topicos": [
+      { "som": "cliques_botao", "em_s": 0.12, "volume": 0.14 }
+    ]
+  },
+  "qualidade": {
+    "lufs_alvo_com_voz": -16.0,
+    "tolerancia_lufs": 1.8,
+    "lufs_min_sem_voz": -45.0,
+    "true_peak_max_dbtp": -1.0,
+    "margem_min_fala_fundo_db": 6.0,
+    "brilho_min_yavg": 14,
+    "brilho_max_yavg": 180,
+    "min_cenas": 3,
+    "max_cenas": 25,
+    "max_chars_param": {
+      "titulo": 60,
+      "texto": 140
+    }
+  }
+}

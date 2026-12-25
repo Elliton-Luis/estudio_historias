@@ -12,5 +12,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["src", "tests", "remotion.config.ts"]
+  "include": ["engine", "perfis", "cabine", "tests", "remotion.config.ts"]
 }

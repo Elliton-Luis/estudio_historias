@@ -41,6 +41,7 @@ Estrutura padrão dos vídeos, incluindo minidocumentários (2026-11-29):
 - Todas as vozes do catalogo (Magpie e Kokoro) foram ouvidas e aprovadas em 2026-11-20, cada uma no seu papel.
 
 ## Visual
+- **Perfil `colagem_editorial` aprovado e portátil entre IAs (2026-12-25)**: estética de colagem analógica de papel (`#ECE5D8` / `#F1ECE1` / `#FAF7F1` / `#E5DEC9`), tipografia OFL versionada em `assets/fontes/` (`Archivo` + `DM Serif Display` + `IBM Plex Mono` + `Special Elite`), 5 cenas paramétricas em 5 atos (`colagem_duelo`, `colagem_jornal`, `colagem_pilares`, `colagem_balanca` / `termostato`, `colagem_sintese`), tiras de papel na legenda e foley tátil injetado automaticamente na timeline (`docs/formatos/colagem_editorial.md`).
 - **Composição e ritmo (2026-12-10):** preservar a clareza do conteúdo, mas variar a forma de mostrá-lo. Por exemplo, abrir com um detalhe em movimento e revelar o contexto no corte seguinte. A narração deve guiar a descoberta: levantar a pergunta e dar tempo para perceber a resposta na imagem.
 - **Cold Storage #003 (2026-11-22)**: manter o canídeo e as cenas de CFTV com aparência de desenho 2D plano, evitando sombreado volumétrico e ampliação em perspectiva na investida.
 - **Épico 2D (2026-11-21)**: tom sério e solene, humanos detalhados, cores lavadas, cenário distante desfocado com efeitos de fundo. Só som ambiente e sonoplastia; sem música.
@@ -54,6 +55,9 @@ Estrutura padrão dos vídeos, incluindo minidocumentários (2026-11-29):
 - **Fitas governamentais — corrupção e sincronia (2026-11-21)**: 2–3 flashes de cenas futuras com quedas de tom de 1 s, criatura levemente desfocada e nenhuma contagem de fitas. Toda ação descrita tem de acontecer na animação e ter som correspondente quando aplicável.
 
 ## Processo
+- **Arquitetura em 2 camadas para qualidade excepcional + gancho futuro de thumb (2026-12-19)**: separar claramente (1) **ajustes gerais / fluxo base** (codificação sem perda, sincronia palavra a palavra na voz gravada, perfis com fontes/paletas/texturas/curvas/foley, tratamento de fotos e conferência automática) de (2) **ajustes específicos de cada vídeo** (direção visual própria, metáforas animadas sob medida por episódio — nível da cena Termostato — combinadas com as fotos do usuário, para que o vídeo nunca pareça template genérico). Manter a arquitetura limpa para acoplar geração de **thumbnail (`thumb`)** apenas no futuro.
+- **Foco em documentários autorais multi-perfil (2026-12-19)**: o estúdio deve funcionar por perfis reutilizáveis (`colagem_editorial`, `documentario_escuro`, `arquivo_historico`, `minimalista_dados`) prontos tanto para **9:16 (1080×1920)** quanto para **16:9 (1920×1080)**, sem retrabalho a cada vídeo. Fluxo principal: o usuário grava o áudio, escreve o roteiro e envia fotos; o sistema sincroniza na voz real e monta o vídeo no perfil escolhido.
+- **Benchmarks e testes técnicos em trechos curtos (2026-12-19)**: ao testar melhorias de pipeline, codificação ou efeitos em vídeos de teste, renderizar e medir apenas um trecho representativo curto (~8–10 s / 2–3 cenas) em vez do episódio inteiro, evitando turnos extras, tempo de CPU e gasto desnecessário de tokens (e reaproveitando o cache local sem chamar APIs de TTS).
 - Reaproveitar sprites, cenários e efeitos prontos antes de escrever animações novas, para reduzir tokens e tempo de montagem (2026-11-21).
 - Terminal `npm run criar`: escolher entre agy, NVIDIA Build (chave existente) e OpenCode, e depois selecionar o modelo (2026-11-21).
 - Formatos aprovados viram documentos em `docs/formatos/` (ver README la).

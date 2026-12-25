@@ -1,0 +1,75 @@
+{
+  "id": "documentario_escuro",
+  "nome": "Documentário Cinematográfico Escuro",
+  "descricao": "Documentário sóbrio em fundo escuro com destaque dourado, títulos em Barlow Condensed, números em Oswald, texto em EB Garamond e fotografias com Ken Burns suave.",
+  "proporcao_padrao": "16:9",
+  "fps_padrao": 24,
+  "grao_1080p": 0.06,
+  "vinheta": 0.35,
+  "transicao_padrao": "dissolve",
+  "exige_fala_por_padrao": true,
+  "tema": {
+    "eh_claro": false,
+    "fundo": "#0B0D12",
+    "fundo_secundario": "#151A26",
+    "superficie": "rgba(255, 255, 255, 0.045)",
+    "borda": "rgba(232, 185, 73, 0.28)",
+    "texto": "#F4F6FB",
+    "texto_suave": "#A3ACBF",
+    "destaque": "#E8B949",
+    "destaque_secundario": "#C94A38",
+    "fonte_chapeu": "\"BarlowDoc\", sans-serif",
+    "fonte_titulo": "\"BarlowDoc\", sans-serif",
+    "fonte_numero": "\"OswaldDoc\", sans-serif",
+    "fonte_corpo": "\"EBGaramondDoc\", Georgia, serif",
+    "peso_titulo": 800,
+    "peso_corpo": 500,
+    "caixa_alta_chapeu": true,
+    "textura": "cinema_escuro",
+    "moldura_foto": "cinema_vinheta"
+  },
+  "legenda": {
+    "modo": "editorial_limpa",
+    "fonte": "Barlow Condensed ExtraBold",
+    "tamanho": 64,
+    "cor": "#F4F6FB",
+    "destaque": "#E8B949",
+    "caixa_alta": false,
+    "contorno": 3
+  },
+  "cenas_permitidas": [
+    "doc_abertura",
+    "doc_foto_cheia",
+    "doc_foto_texto",
+    "doc_citacao",
+    "doc_topicos",
+    "doc_dado"
+  ],
+  "foley_padrao": {
+    "doc_abertura": [
+      { "som": "whoosh_grave", "em_s": 0.0, "volume": 0.16 }
+    ],
+    "doc_dado": [
+      { "som": "papel_pousando", "em_s": 0.08, "volume": 0.16 }
+    ],
+    "doc_topicos": [
+      { "som": "papel_pousando", "em_s": 0.2, "volume": 0.14 }
+    ]
+  },
+  "qualidade": {
+    "lufs_alvo_com_voz": -16.0,
+    "tolerancia_lufs": 1.8,
+    "lufs_min_sem_voz": -45.0,
+    "true_peak_max_dbtp": -1.0,
+    "margem_min_fala_fundo_db": 6.0,
+    "brilho_min_yavg": 12,
+    "brilho_max_yavg": 180,
+    "min_cenas": 3,
+    "max_cenas": 30,
+    "max_chars_param": {
+      "titulo": 65,
+      "subtitulo": 110,
+      "texto": 150
+    }
+  }
+}

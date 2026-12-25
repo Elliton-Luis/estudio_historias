@@ -21,8 +21,8 @@ Nao ha editor humano nem programa de edicao (Premiere, CapCut...). O video intei
 | Timeline | `src/pipeline/timeline.ts` | `build/timeline.json` | — |
 | Mixagem | `src/pipeline/mixagem.ts` | `build/audio.wav` (falas normalizadas a -16 LUFS em `build/falas_norm/`; musica, ambiente e efeitos abaixam sob a voz) | refeita sempre (segundos) |
 | Conferencia | `src/cli/volume.ts` | relatorio fala x fundo | — |
-| Video | `src/pipeline/render.ts` | `build/cenas/<id>_<hash>.mp4` (mudo) | hash da cena + codigo usado |
-| Final | `render.ts > juntar` | `<serie>_epNN.mp4` | concat e recodificação com upscale/legendas |
+| Video | `src/pipeline/render.ts` | `build/cenas/<id>_<hash>.mkv` (mudo, PNG + H.264 CRF 0 `yuv444p` sem perda, sem grão em baixa resolução) | hash da cena + codigo usado |
+| Final | `render.ts > juntar` | `<serie>_epNN.mp4` (QSV 11 Mbps ou `x264 slow crf 16` BT.709 TV range, com grão nativo 1080p `1x1` pós-ampliação) | concat e recodificação com upscale/grão/legendas |
 
 ## Video (`src/video/`)
 
@@ -48,8 +48,10 @@ texturas sao geradas em canvas com cache (nenhum arquivo externo).
 |---|---|---|---|
 | falas (12) | 21 s | 5 s | API em paralelo (4) + efeitos em paralelo; alinhamento das palavras roda junto com o video |
 | video | 67 s | 35-42 s | 3 navegadores renderizando cenas ao mesmo tempo (o Chrome nao escala com abas no mesmo navegador) |
-| final | 14 s | 8 s | codificador Intel QSV (`h264_qsv`, qualidade 22); sem QSV cai no x264 |
+| final | 14 s | 8 s | codificador Intel QSV (`h264_qsv` a 11 Mbps, BT.709 TV range) + grão `1x1` nativo pós-ampliação; sem QSV cai no `libx264 -preset slow -crf 16` (`-tune grain` quando `grao >= 0.1`) |
 | total | ~107 s | ~60 s | |
+
+**Qualidade de codificação (aprovado em 2026-12-19):** os clipes intermediários em `render.ts` usam `imageFormat: 'png'` + H.264 `CRF 0` (`yuv444p` sem perda) sem renderizar o `<feTurbulence>` de grão na resolução reduzida (`1/pixel`). O grão entra apenas no `juntar()` em `1080x1920` (`noise=c0s=...:allf=t+u`) após `scale=...:flags=neighbor` e antes das legendas `.ass`, elevando o VMAF pós-TikTok de ~65 para ~76 em analog horror e de ~76 para ~95 em pixel art sem perda de velocidade.
 
 Ajustes por variavel de ambiente: `HS_NAVEGADORES` (padrão até 3, se houver CPUs e cenas suficientes),
 `HS_CONCORRENCIA` (até 4 abas por navegador por padrão), `HS_TTS_PARALELO` (padrão 4), `HS_CODIFICADOR=cpu` (força x264).

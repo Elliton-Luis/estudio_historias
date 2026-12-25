@@ -41,16 +41,30 @@ episodio=$(npm run -s roteiro -- importar exemplos/roteiro.txt)
 npm run -s produzir -- "$episodio"
 ```
 
+Para testar direto o perfil **`colagem_editorial`** (documentário em colagem de papel com textura real de fibra, tipografia OFL inclusa em `assets/fontes/`, gráficos/balança/carimbos e foley tátil automático — funciona até sem instalar modelos de voz):
+
+```bash
+episodio=$(npm run -s roteiro -- importar exemplos/colagem_editorial.txt --estilo=colagem_editorial --sem-voz)
+npm run -s produzir -- "$episodio"
+```
+
 O caminho do MP4 aparece no terminal. Edite o `roteiro.txt` dentro da pasta do episódio e rode `produzir` de novo para reaproveitar as falas e cenas cujo conteúdo não mudou.
 
 ## Criar com qualquer chat ou agente
 
-1. Gere o prompt: `npm run -s roteiro -- prompt "Uma menina encontra um rádio que ouve o futuro" --estilo=misterio --segundos=30`.
-2. Cole o resultado na IA de sua escolha. Salve a resposta como `resposta.txt`. Um agente com acesso ao repositório pode fazer isso seguindo [AGENTS.md](AGENTS.md).
-3. Importe e renderize com o estilo escolhido:
+1. Gere o prompt (por exemplo, no perfil validado `colagem_editorial`, com narração Kokoro ou `--sem-voz` apenas com foley e tiras de papel):
+   ```bash
+   # Documentário em colagem editorial (com foley + tiras de papel, sem voz):
+   npm run -s roteiro -- prompt "Dólar recua e Ibovespa sobe após anúncio econômico" --estilo=colagem_editorial --segundos=25 --sem-voz
+
+   # Ou com narração local Kokoro:
+   npm run -s roteiro -- prompt "Por que o Banco Central sobe a taxa Selic?" --estilo=colagem_editorial --segundos=30
+   ```
+2. Cole o resultado em **qualquer IA** (Claude, ChatGPT, Gemini, Qwen, DeepSeek, Ollama...). Salve a resposta como `resposta.txt`. Um agente com acesso ao repositório pode fazer isso seguindo [AGENTS.md](AGENTS.md) e [docs/formatos/colagem_editorial.md](docs/formatos/colagem_editorial.md).
+3. Importe e renderize com o mesmo estilo escolhido:
 
    ```bash
-   episodio=$(npm run -s roteiro -- importar resposta.txt --estilo=misterio)
+   episodio=$(npm run -s roteiro -- importar resposta.txt --estilo=colagem_editorial --sem-voz)
    npm run -s produzir -- "$episodio"
    ```
 
