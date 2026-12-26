@@ -1,6 +1,7 @@
 import {
   copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -31,6 +32,8 @@ import { extrairTextoLocucaoElevenLabs, interpretarRoteiro } from '../roteiro/pa
 import { obterAdaptadorTexto } from '../roteiro/provedores_texto.ts';
 import { validarRoteiroContraPerfil } from '../roteiro/validar.ts';
 import { calcularAssinaturaFinal, existeVideoFinal, verificarFinalAtualizado } from './assinatura_final.ts';
+import { localizarProjeto } from './id_projeto.ts';
+import { carregarManifestoDaPasta, lerManifestoListavel } from './manifesto_seguro.ts';
 import { gerarPreviaDeCena } from './previa_de_cena.ts';
 import { precisaReavaliarFinal, reavaliarVideoFinal, registrarQualidade } from './qualidade_do_projeto.ts';
 import {
@@ -122,41 +125,31 @@ export function salvarManifesto(manifesto: ManifestoProjeto): void {
 }
 
 export function carregarManifestoPorId(idProjeto: string): ManifestoProjeto {
-  if (!existsSync(DIR_PROJETOS)) throw new Error(`Projeto "${idProjeto}" não encontrado.`);
-  for (const dPerfil of readdirSync(DIR_PROJETOS, { withFileTypes: true })) {
-    if (!dPerfil.isDirectory()) continue;
-    const arq = path.join(DIR_PROJETOS, dPerfil.name, idProjeto, 'manifesto.json');
-    if (existsSync(arq)) {
-      return JSON.parse(readFileSync(arq, 'utf-8')) as ManifestoProjeto;
-    }
-  }
-  // Aceita tambem caminho direto como "colagem_editorial/2026-12-25_..."
-  const arqDireto = path.join(DIR_PROJETOS, idProjeto, 'manifesto.json');
-  if (existsSync(arqDireto)) {
-    return JSON.parse(readFileSync(arqDireto, 'utf-8')) as ManifestoProjeto;
-  }
-  throw new Error(`Projeto "${idProjeto}" não encontrado em projetos/.`);
+  const pasta = path.join(DIR_PROJETOS, localizarProjeto(idProjeto));
+  return carregarManifestoDaPasta(pasta);
 }
 
-export function listarProjetos(): ManifestoProjeto[] {
-  if (!existsSync(DIR_PROJETOS)) return [];
-  const lista: ManifestoProjeto[] = [];
+export function separarProjetos(): { projetos: ManifestoProjeto[]; invalidos: string[] } {
+  const projetos: ManifestoProjeto[] = [];
+  const invalidos: string[] = [];
+  if (!existsSync(DIR_PROJETOS)) return { projetos, invalidos };
   for (const dPerfil of readdirSync(DIR_PROJETOS, { withFileTypes: true })) {
     if (!dPerfil.isDirectory()) continue;
     const pPerfil = path.join(DIR_PROJETOS, dPerfil.name);
     for (const dProj of readdirSync(pPerfil, { withFileTypes: true })) {
-      if (!dProj.isDirectory()) continue;
-      const arq = path.join(pPerfil, dProj.name, 'manifesto.json');
-      if (existsSync(arq)) {
-        try {
-          lista.push(JSON.parse(readFileSync(arq, 'utf-8')) as ManifestoProjeto);
-        } catch {
-          // Ignora manifesto corrompido
-        }
-      }
+      const pasta = path.join(pPerfil, dProj.name);
+      if (!dProj.isDirectory() || !lstatSync(path.join(pasta, 'manifesto.json'), { throwIfNoEntry: false })) continue;
+      const manifesto = lerManifestoListavel(pasta);
+      if (manifesto) projetos.push(manifesto);
+      else invalidos.push(`${dPerfil.name}/${dProj.name}`);
     }
   }
-  return lista.sort((a, b) => b.atualizado_em.localeCompare(a.atualizado_em));
+  projetos.sort((a, b) => b.atualizado_em.localeCompare(a.atualizado_em));
+  return { projetos, invalidos };
+}
+
+export function listarProjetos(): ManifestoProjeto[] {
+  return separarProjetos().projetos;
 }
 
 function alocarPastaProjeto(perfilId: string, slugBase: string): { id: string; pastaAbs: string } {
@@ -185,6 +178,7 @@ export type OpcoesCriarProjeto = {
   provedorTexto?: string;
   modeloTexto?: string;
   autoAvancarPrevia?: boolean;
+  aoDefinirProjeto?: (referencia: string) => void;
 };
 
 // Cria um projeto a partir de qualquer combinacao de entradas (input/, roteiro, tema, audio, fotos).
@@ -232,6 +226,7 @@ export async function criarProjeto(opcoes: OpcoesCriarProjeto): Promise<Manifest
   const baseTitulo = parsedInicial?.titulo ?? opcoes.tema ?? `Projeto ${perfil.nome}`;
   const slug = slugificar(baseTitulo);
   const { id, pastaAbs } = alocarPastaProjeto(perfil.id, slug);
+  opcoes.aoDefinirProjeto?.(`${perfil.id}/${id}`);
   const pastaRel = path.relative(RAIZ_DADOS, pastaAbs).replace(/\\/g, '/');
 
   const manifesto: ManifestoProjeto = {
@@ -439,7 +434,7 @@ export async function criarProjeto(opcoes: OpcoesCriarProjeto): Promise<Manifest
   salvarManifesto(manifesto);
 
   if (opcoes.autoAvancarPrevia) {
-    return await avancarOuRetomarProjeto(manifesto.id, { ateEtapa: 'previa' });
+    return await avancarOuRetomarProjeto(`${manifesto.perfil}/${manifesto.id}`, { ateEtapa: 'previa' });
   }
   return manifesto;
 }
@@ -654,14 +649,14 @@ export async function avancarOuRetomarProjeto(
       };
       salvarManifesto(manifesto);
 
-      timeline = montarTimelineDoProjeto(manifesto, roteiro, perfil, pastaAbs);
+      timeline = await montarTimelineDoProjeto(manifesto, roteiro, perfil, pastaAbs);
       salvarTimelineEmCache(timeline, pastaAbs);
 
       manifesto.etapas.audio.progresso_pct = 70;
       manifesto.etapas.audio.detalhe = 'Mixando master 48 kHz (voz + foley + sidechain)...';
       salvarManifesto(manifesto);
 
-      mixarTimelineDoProjeto(timeline, roteiro, perfil, pastaAbs, audioFinalAbs);
+      await mixarTimelineDoProjeto(timeline, roteiro, perfil, pastaAbs, audioFinalAbs);
 
       manifesto.caminhos.audio_final = 'audio_final.wav';
       manifesto.etapas.audio = {
@@ -771,7 +766,7 @@ export async function avancarOuRetomarProjeto(
     };
     salvarManifesto(manifesto);
 
-    registrarQualidade(manifesto, {
+    await registrarQualidade(manifesto, {
       caminhoVideoMp4: caminhoVideoAvaliado,
       alvo: ateEtapa,
       escalaEsperada: escalaAvaliada,
@@ -819,7 +814,7 @@ export async function aprovarProjeto(
   } else {
     verificarFinalAtualizado(manifesto);
     if (precisaReavaliarFinal(manifesto)) {
-      reavaliarVideoFinal(manifesto);
+      await reavaliarVideoFinal(manifesto);
       salvarManifesto(manifesto);
     }
   }

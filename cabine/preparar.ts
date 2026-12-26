@@ -19,7 +19,7 @@ const pythonDoSistema = procurarPythonDoSistema();
 const pythonDoProjeto = prepararVenv(pythonDoSistema, somenteVerificar);
 if (pythonDoProjeto) prepararRequisitos(pythonDoProjeto, somenteVerificar);
 if (temPacotes) await prepararChrome(somenteVerificar);
-if (temFfmpeg) mostrarVideo();
+if (temFfmpeg) await mostrarVideo();
 conferirAlinhamentoFino();
 
 process.exitCode = houveFalta() ? 1 : 0;

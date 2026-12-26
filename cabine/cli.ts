@@ -12,7 +12,7 @@ import {
   carregarManifestoPorId,
   criarProjeto,
   inspecionarInput,
-  listarProjetos,
+  separarProjetos,
 } from '../engine/ciclo/orquestrador.ts';
 import type { EscopoLimpeza, ModoVozProjeto, ProporcaoTela } from '../engine/contratos.ts';
 import { carregarPerfil, listarPerfis } from '../engine/perfis_loader.ts';
@@ -20,6 +20,7 @@ import { montarPromptExterno } from '../engine/roteiro/gerador.ts';
 import { extrairTextoLocucaoElevenLabs, interpretarRoteiro } from '../engine/roteiro/parser.ts';
 import { listarSonsDisponiveis, validarRoteiroContraPerfil } from '../engine/roteiro/validar.ts';
 import { listarCenasDoPerfil, listarTodasCenas } from '../perfis/catalogo_cenas.ts';
+import { avisarInvalidos, rodarComandoRecados } from './cli_recados.ts';
 
 function parsearFlags(args: string[]): { pos: string[]; flags: Record<string, string | boolean> } {
   const pos: string[] = [];
@@ -248,6 +249,11 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (cmd === 'recados') {
+    rodarComandoRecados(pos[0], flags.resolver);
+    return;
+  }
+
   if (cmd === 'limpar') {
     const escoposRaw = flags.escopos
       ? String(flags.escopos).split(',').map((s) => s.trim())
@@ -298,7 +304,8 @@ async function main(): Promise<void> {
     console.log(
       `input/: ${inp.roteiros.length} roteiro(s), ${inp.audios.length} áudio(s), ${inp.imagens.length} imagem(ns)`,
     );
-    const projs = listarProjetos();
+    const { projetos: projs, invalidos } = separarProjetos();
+    avisarInvalidos(invalidos);
     if (!projs.length) {
       console.log('Nenhum projeto em projetos/.');
       return;
@@ -316,6 +323,7 @@ Comandos:
   npm run cli -- perfis | referencia [cenas|sons]         Catálogo de perfis, cenas 2D e sons
   npm run cli -- criar --perfil=<id> [--tema="..."]       Cria projeto (ingere input/ automaticamente)
   npm run cli -- anexar-audio <id_projeto> [<audio.mp3>]  Anexa áudio externo (ElevenLabs) ao projeto
+  npm run cli -- recados [<id_projeto>] [--resolver=<n>]  Lista ou resolve os recados deixados na Cabine
   npm run conferir -- <id_projeto> [--cena=<id>]          Renderiza prévia incremental + avalia qualidade
   npm run produzir -- <id_projeto>                        Renderiza MP4 definitivo 100% + avalia qualidade
   npm run qualidade -- <id_projeto>                       Exibe métricas LUFS, True Peak, YAVG e regras

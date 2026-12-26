@@ -30,7 +30,7 @@ function lerRoteiroComCena(
 }
 
 // Cache inválido: mixa num arquivo próprio para não desencontrar audio_final.wav e a etapa de áudio.
-function prepararTimelineDaCena(
+async function prepararTimelineDaCena(
   manifesto: ManifestoProjeto,
   perfil: PerfilVideo,
   pastaAbs: string,
@@ -40,9 +40,9 @@ function prepararTimelineDaCena(
   const emCache = lerTimelineEmCache(manifesto, hashAudioIn, lido.roteiro, pastaAbs);
   if (emCache) return { timeline: emCache, audioWav: path.join(pastaAbs, 'audio_final.wav') };
 
-  const timeline = montarTimelineDoProjeto(manifesto, lido.roteiro, perfil, pastaAbs);
+  const timeline = await montarTimelineDoProjeto(manifesto, lido.roteiro, perfil, pastaAbs);
   const audioWav = path.join(pastaAbs, 'intermediarios', 'audio_previa_cena.wav');
-  mixarTimelineDoProjeto(timeline, lido.roteiro, perfil, pastaAbs, audioWav);
+  await mixarTimelineDoProjeto(timeline, lido.roteiro, perfil, pastaAbs, audioWav);
   return { timeline, audioWav };
 }
 
@@ -66,7 +66,7 @@ export async function gerarPreviaDeCena(manifesto: ManifestoProjeto, cenaId: str
   const pastaInterm = path.join(pastaAbs, 'intermediarios');
   mkdirSync(pastaInterm, { recursive: true });
   await resolverImagensDasCenas(lido.roteiro, manifesto, pastaAbs);
-  const { timeline, audioWav } = prepararTimelineDaCena(manifesto, perfil, pastaAbs, lido);
+  const { timeline, audioWav } = await prepararTimelineDaCena(manifesto, perfil, pastaAbs, lido);
 
   const resRender = await renderizarProjeto2D({
     timeline,

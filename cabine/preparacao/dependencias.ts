@@ -90,10 +90,10 @@ export async function prepararChrome(somenteVerificar: boolean): Promise<void> {
   relatar('FALTA', `Chrome do Remotion ausente. ${PEDIR_PREPARO}`);
 }
 
-export function mostrarVideo(): void {
+export async function mostrarVideo(): Promise<void> {
   try {
     const gl = escolherGl();
-    const codificador = escolherCodificador();
+    const codificador = await escolherCodificador();
     const grafico = gl === 'swangle' || gl === 'swiftshader' ? 'sem GPU' : 'com GPU';
     const situacao = codificador === 'libx264' ? 'AVISO' : 'OK';
     relatar(situacao, `render ${grafico} (gl=${gl}); codificador do vídeo final: ${codificador}`);

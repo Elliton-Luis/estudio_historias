@@ -1,5 +1,5 @@
 // T02 comp. 8 e 12: a assinatura cobre toda entrada do vídeo final.
-import { criar, final, gravarFoto, gravarRoteiro, ler, mudarManifesto, pastaDe } from './projeto_de_teste.ts';
+import { criar, final, gravarFoto, gravarRoteiro, ler, mudarManifesto, PASTA_DADOS_TESTE, pastaDe } from './projeto_de_teste.ts';
 import { ambienteDoFilho, copiarRepositorio } from './copia_do_repositorio.ts';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -90,4 +90,28 @@ test('T02 comp. 8 e 12: o final grava a assinatura e a verificacao acusa a mudan
     () => verificarFinalAtualizado(ler(m.id)),
     (e: Error) => e instanceof ErroFinalDesatualizado && foiRecusado(e),
   );
+});
+
+test('T02 comp. 8: trocar no disco a imagem escrita com imagem="..." depois do final muda a assinatura', async (t) => {
+  for (const [nome, escrita] of [
+    ['do projeto', 'originais/imagens/escrita.png'],
+    ['do acervo', 'assets/imagens/escrita_do_acervo.png'],
+  ]) {
+    await t.test(`imagem ${nome}`, async () => {
+      const m = await criar(`Imagem escrita ${nome}`, [CENA]);
+      const foto = path.join(escrita.startsWith('assets/') ? PASTA_DADOS_TESTE : pastaDe(m), escrita);
+      gravarFoto(foto);
+      utimesSync(foto, new Date(2020, 0, 1), new Date(2020, 0, 1));
+      gravarRoteiro(m, [`${CENA} | imagem="${escrita}"`]);
+      await final(m);
+      const antes = calcularAssinaturaFinal(ler(m.id));
+      assert.doesNotThrow(() => verificarFinalAtualizado(ler(m.id)));
+
+      gravarFoto(foto, 'blue');
+      utimesSync(foto, new Date(2021, 0, 1), new Date(2021, 0, 1));
+
+      assert.notEqual(calcularAssinaturaFinal(ler(m.id)), antes);
+      assert.throws(() => verificarFinalAtualizado(ler(m.id)), foiRecusado);
+    });
+  }
 });

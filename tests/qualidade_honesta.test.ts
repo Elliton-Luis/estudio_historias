@@ -47,20 +47,20 @@ function timelineComAudio(metodo: string): TimelineProjeto {
 
 const muda = (): TimelineProjeto => ({ ...timelineComAudio('mms_fa'), falas: [], sons: [], audio_unico: undefined });
 
-function itens(timeline: TimelineProjeto, audio: string, mp4 = video) {
-  return avaliarQualidadeProjeto({
+async function itens(timeline: TimelineProjeto, audio: string, mp4 = video) {
+  return (await avaliarQualidadeProjeto({
     caminhoVideoMp4: mp4, caminhoAudioWav: audio, alvo: 'previa', escalaEsperada: 1,
     roteiro, timeline, perfil, modoVoz: 'externo',
-  }).itens;
+  })).itens;
 }
 
-const nomesAusentes = (lista: ReturnType<typeof itens>) =>
+const nomesAusentes = (lista: Awaited<ReturnType<typeof itens>>) =>
   lista.filter((i) => i.codigo === 'medicao_ausente').map((i) => `${i.status}: ${i.mensagem}`).join(' | ');
 
-test('T02 comp. 18: alinhamento proporcional gera o aviso de sincronia estimada', () => {
+test('T02 comp. 18: alinhamento proporcional gera o aviso de sincronia estimada', async () => {
   const timeline = timelineComAudio('proporcional');
 
-  const item = itens(timeline, apito).find((i) => i.codigo === 'audio_sincronia_estimada');
+  const item = (await itens(timeline, apito)).find((i) => i.codigo === 'audio_sincronia_estimada');
 
   assert.equal(timeline.metodo_alinhamento, 'proporcional');
   assert.equal(item?.categoria, 'audio');
@@ -68,40 +68,40 @@ test('T02 comp. 18: alinhamento proporcional gera o aviso de sincronia estimada'
   assert.equal(item?.mensagem, 'Sincronia das palavras estimada, sem alinhamento fonético. Confira as legendas ouvindo o vídeo.');
 });
 
-test('T02 comp. 18: alinhamento fonetico e timeline antiga nao geram o aviso', () => {
+test('T02 comp. 18: alinhamento fonetico e timeline antiga nao geram o aviso', async () => {
   const antiga = timelineComAudio('proporcional');
   delete antiga.metodo_alinhamento;
 
   for (const timeline of [timelineComAudio('mms_fa'), antiga]) {
-    assert.equal(itens(timeline, apito).some((i) => i.codigo === 'audio_sincronia_estimada'), false);
+    assert.equal((await itens(timeline, apito)).some((i) => i.codigo === 'audio_sincronia_estimada'), false);
   }
 });
 
-test('T02 comp. 19: True Peak nulo em projeto com voz gera medicao_ausente', () => {
-  assert.match(nomesAusentes(itens(timelineComAudio('mms_fa'), silencio)), /^aviso: .*True Peak/i);
+test('T02 comp. 19: True Peak nulo em projeto com voz gera medicao_ausente', async () => {
+  assert.match(nomesAusentes((await itens(timelineComAudio('mms_fa'), silencio))), /^aviso: .*True Peak/i);
 });
 
-test('T02 comp. 19: audio ilegivel aponta LUFS e True Peak', () => {
-  const ausentes = nomesAusentes(itens(timelineComAudio('mms_fa'), corrompido));
+test('T02 comp. 19: audio ilegivel aponta LUFS e True Peak', async () => {
+  const ausentes = nomesAusentes((await itens(timelineComAudio('mms_fa'), corrompido)));
 
   assert.match(ausentes, /LUFS/i);
   assert.match(ausentes, /True Peak/i);
 });
 
-test('T02 comp. 19: projeto sem voz e com som continua a medir True Peak', () => {
+test('T02 comp. 19: projeto sem voz e com som continua a medir True Peak', async () => {
   const timeline = { ...muda(), sons: [{ arquivo: apito, inicio: 0, volume: 1 }] };
 
-  assert.match(nomesAusentes(itens(timeline, silencio)), /True Peak/i);
+  assert.match(nomesAusentes((await itens(timeline, silencio))), /True Peak/i);
 });
 
-test('T02 comp. 19: projeto sem voz e sem som ignora LUFS e True Peak', () => {
-  assert.equal(nomesAusentes(itens(muda(), corrompido)), '');
+test('T02 comp. 19: projeto sem voz e sem som ignora LUFS e True Peak', async () => {
+  assert.equal(nomesAusentes((await itens(muda(), corrompido))), '');
 });
 
-test('T02 comp. 19: brilho nulo gera medicao_ausente, mesmo sem voz e sem som', () => {
-  assert.match(nomesAusentes(itens(muda(), silencio, semImagem)), /^aviso: .*(brilho|YAVG|lumin)/i);
+test('T02 comp. 19: brilho nulo gera medicao_ausente, mesmo sem voz e sem som', async () => {
+  assert.match(nomesAusentes((await itens(muda(), silencio, semImagem))), /^aviso: .*(brilho|YAVG|lumin)/i);
 });
 
-test('T02 comp. 19: todas as medidas presentes nao geram medicao_ausente', () => {
-  assert.equal(nomesAusentes(itens(timelineComAudio('mms_fa'), apito)), '');
+test('T02 comp. 19: todas as medidas presentes nao geram medicao_ausente', async () => {
+  assert.equal(nomesAusentes((await itens(timelineComAudio('mms_fa'), apito))), '');
 });

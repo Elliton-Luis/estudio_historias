@@ -1,12 +1,11 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { RAIZ_DADOS } from '../caminhos.ts';
 import type { AdaptadorImagem, ResultadoBuscaImagem } from '../contratos.ts';
 import { buscarNoAcervoLocal } from './acervo.ts';
+import { baixarImagem, ehImagemDoAcervo, localizarImagemDoAcervo, temEnderecoAceito } from './download_imagem.ts';
 
 const USER_AGENT = 'EstudioHistorias2D/0.2 (https://localhost; educational documentary engine)';
-const MAX_BYTES_IMAGEM = 25 * 1024 * 1024;
 
 function limparHtml(html?: string): string {
   return (html ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -86,7 +85,7 @@ export const adaptadorWikimedia: AdaptadorImagem = {
       if (!/(public domain|cc0|cc[- ]by)/i.test(licenca)) continue;
 
       const urlDownload = info.thumburl || info.url;
-      if (!urlDownload) continue;
+      if (!urlDownload || !temEnderecoAceito(urlDownload)) continue;
 
       resultados.push({
         id_externo: `wiki_${p.pageid}`,
@@ -135,7 +134,7 @@ export const adaptadorOpenverse: AdaptadorImagem = {
     };
 
     return (json.results ?? [])
-      .filter((r) => r.url && (r.width ?? 800) >= 640)
+      .filter((r) => r.url && temEnderecoAceito(r.url) && (r.width ?? 800) >= 640)
       .slice(0, limite)
       .map((r) => ({
         id_externo: `ov_${r.id}`,
@@ -180,7 +179,7 @@ export const adaptadorPexels: AdaptadorImagem = {
     };
 
     return (json.photos ?? [])
-      .filter((p) => p.src?.large2x || p.src?.original)
+      .filter((p) => temEnderecoAceito(p.src?.large2x || p.src?.original || ''))
       .slice(0, limite)
       .map((p) => ({
         id_externo: `pexels_${p.id}`,
@@ -220,7 +219,7 @@ export async function buscarImagens(
   for (const ad of adaptadores) {
     try {
       const achados = await ad.buscar(consulta, limite - acumulados.length);
-      acumulados.push(...achados);
+      acumulados.push(...achados.filter((r) => temEnderecoAceito(r.url_download)));
       if (acumulados.length >= limite) break;
     } catch {
       // Fallback silencioso para o proximo adaptador
@@ -235,35 +234,15 @@ export async function materializarImagemNoProjeto(
   pastaProjeto: string,
   prefixoNome = 'img',
 ): Promise<string> {
-  if (item.url_download.startsWith('local://')) {
-    const relRaiz = item.url_download.slice('local://'.length);
-    if (existsSync(path.join(RAIZ_DADOS, relRaiz))) {
-      return relRaiz;
-    }
-  }
+  if (ehImagemDoAcervo(item.url_download)) return localizarImagemDoAcervo(item.url_download);
 
-  const resp = await fetch(item.url_download, {
-    headers: { 'User-Agent': USER_AGENT },
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!resp.ok) {
-    throw new Error(`Falha ao baixar imagem (${resp.status}): ${item.url_download}`);
-  }
-  const ct = resp.headers.get('content-type') ?? '';
-  if (!ct.startsWith('image/')) {
-    throw new Error(`Conteúdo retornado não é imagem (${ct}).`);
-  }
-  const buf = Buffer.from(await resp.arrayBuffer());
-  if (buf.byteLength > MAX_BYTES_IMAGEM) {
-    throw new Error('Imagem excede o limite de 25 MB.');
-  }
-
-  const ext = ct.includes('png') ? '.png' : ct.includes('webp') ? '.webp' : '.jpg';
-  const hash = createHash('sha1').update(buf).digest('hex').slice(0, 8);
+  const { bytes, tipo } = await baixarImagem(item.url_download, USER_AGENT);
+  const ext = tipo.includes('png') ? '.png' : tipo.includes('webp') ? '.webp' : '.jpg';
+  const hash = createHash('sha1').update(bytes).digest('hex').slice(0, 8);
   const slug = prefixoNome.replace(/[^a-z0-9_]/gi, '_').toLowerCase().slice(0, 24) || 'foto';
   const relProjeto = `originais/imagens/${slug}_${hash}${ext}`;
   const destinoAbs = path.join(pastaProjeto, relProjeto);
   mkdirSync(path.dirname(destinoAbs), { recursive: true });
-  writeFileSync(destinoAbs, buf);
+  writeFileSync(destinoAbs, bytes);
   return relProjeto;
 }

@@ -4,7 +4,7 @@
   "descricao": "Minidocumentário analógico sobre mesa de papel com textura de fibra, recortes manuais, gráficos, balança de precisão, carimbos de borracha e foley tátil.",
   "proporcao_padrao": "9:16",
   "fps_padrao": 24,
-  "grao_1080p": 0.04,
+  "grao_1080p": 0,
   "vinheta": 0,
   "transicao_padrao": "corte",
   "exige_fala_por_padrao": false,

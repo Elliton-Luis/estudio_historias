@@ -3,9 +3,9 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { prepararAudioVoz, resolverArquivoSom } from '../audio/adaptadores_voz.ts';
 import { mixarAudioProjeto } from '../audio/mixagem.ts';
-import { montarTimelineProjeto } from '../audio/timeline.ts';
-import { RAIZ_DADOS } from '../caminhos.ts';
+import { listarNomesSonsRoteiro, montarTimelineProjeto } from '../audio/timeline.ts';
 import type { ManifestoProjeto, PerfilVideo, RoteiroParsed, TimelineProjeto } from '../contratos.ts';
+import { localizarArquivoDoRoteiro } from '../midia/arquivo_do_roteiro.ts';
 import { interpretarRoteiro } from '../roteiro/parser.ts';
 import { validarRoteiroContraPerfil } from '../roteiro/validar.ts';
 
@@ -37,8 +37,10 @@ function localizarAudioOriginal(
   roteiro: RoteiroParsed,
   pastaAbs: string,
 ): string | undefined {
-  const relativo = manifesto.caminhos.audio_original ?? roteiro.audio_externo;
-  return relativo ? path.join(pastaAbs, relativo) : undefined;
+  const doManifesto = manifesto.caminhos.audio_original;
+  if (doManifesto) return path.join(pastaAbs, doManifesto);
+  if (!roteiro.audio_externo) return undefined;
+  return localizarArquivoDoRoteiro(roteiro.audio_externo, pastaAbs, 'audio') ?? undefined;
 }
 
 export function calcularHashAudio(
@@ -77,34 +79,36 @@ export function lerTimelineEmCache(
   return timeline;
 }
 
-export function montarTimelineDoProjeto(
+export async function montarTimelineDoProjeto(
   manifesto: ManifestoProjeto,
   roteiro: RoteiroParsed,
   perfil: PerfilVideo,
   pastaAbs: string,
-): TimelineProjeto {
-  const resVoz = prepararAudioVoz(
+): Promise<TimelineProjeto> {
+  const resVoz = await prepararAudioVoz(
     roteiro,
     manifesto.modo_voz,
     pastaAbs,
     path.join(pastaAbs, 'intermediarios'),
     localizarAudioOriginal(manifesto, roteiro, pastaAbs),
   );
-  return montarTimelineProjeto(roteiro, perfil, resVoz, (som) => resolverArquivoSom(som, pastaAbs));
+  const arquivosDosSons = new Map<string, string>();
+  for (const som of listarNomesSonsRoteiro(roteiro, perfil)) {
+    arquivosDosSons.set(som, await resolverArquivoSom(som, pastaAbs));
+  }
+  return montarTimelineProjeto(roteiro, perfil, resVoz, (som) => arquivosDosSons.get(som)!);
 }
 
-export function mixarTimelineDoProjeto(
+export async function mixarTimelineDoProjeto(
   timeline: TimelineProjeto,
   roteiro: RoteiroParsed,
   perfil: PerfilVideo,
   pastaAbs: string,
   saidaWav: string,
-): void {
+): Promise<void> {
   const musica = roteiro.musica?.arquivo;
-  const musicaNoProjeto = musica ? path.join(pastaAbs, musica) : undefined;
-  const musicaAbs =
-    musica && musicaNoProjeto && !existsSync(musicaNoProjeto) ? path.join(RAIZ_DADOS, musica) : musicaNoProjeto;
-  mixarAudioProjeto(
+  const musicaAbs = musica ? (localizarArquivoDoRoteiro(musica, pastaAbs, 'audio') ?? undefined) : undefined;
+  await mixarAudioProjeto(
     timeline,
     path.join(pastaAbs, 'intermediarios'),
     saidaWav,

@@ -1,0 +1,47 @@
+:root {
+  color-scheme: light dark;
+  --fundo: #f6f6f4; --superficie: #ffffff; --texto: #1b1b1f; --suave: #5b5b66; --linha: #dcdcd7;
+  --destaque: #2b55c4; --sobre-destaque: #ffffff; --erro: #a4231b; --aviso: #7a5000; --certo: #1b6a41;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #131316; --superficie: #1c1c21; --texto: #ececef; --suave: #a6a6b2; --linha: #34343c;
+    --destaque: #93b2ff; --sobre-destaque: #0e1736; --erro: #ff9f96; --aviso: #e8bc60; --certo: #7fd4a5;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-wrap: anywhere; }
+h1 { font-size: 1.6rem; line-height: 1.25; margin: 2px 0 4px; }
+h2 { font-size: 1.05rem; margin: 0; }
+h3 { font-size: 0.85rem; margin: 20px 0 6px; color: var(--suave); }
+p { margin: 6px 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+section { margin-bottom: 40px; }
+.suave { color: var(--suave); font-size: 0.875rem; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible, .oculto:focus-visible + *, label.botao:has(+ input:focus-visible) { outline: 2px solid var(--destaque); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
+.barra { display: flex; align-items: center; gap: 8px; padding: 10px 20px; border-bottom: 1px solid var(--linha); background: var(--superficie); }
+.marca { font-weight: 700; margin-right: auto; }
+.conexao { color: var(--erro); font-size: 0.875rem; }
+
+.painel { display: grid; grid-template-columns: 180px minmax(0, 1fr) 260px; gap: 24px; max-width: 1440px; margin: 0 auto; padding: 24px 20px; align-items: start; }
+@media (min-width: 1150px) { .painel { grid-template-columns: 240px minmax(0, 1fr) 320px; gap: 40px; } }
+.lateral > summary { font-size: 0.85rem; font-weight: 600; color: var(--suave); margin-bottom: 8px; }
+.boas-vindas ol { max-width: 560px; }
+.boas-vindas { max-width: 960px; margin: 0 auto; padding: 48px 20px; }
+.boas-vindas li { margin-bottom: 20px; }
+.exemplo { background: var(--superficie); border-left: 3px solid var(--destaque); padding: 10px 14px; }
+
+@media (min-width: 900px) {
+  .lateral > summary { list-style: none; pointer-events: none; }
+  .lateral > summary::-webkit-details-marker { display: none; }
+}
+@media (max-width: 899px) {
+  .painel { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 16px; }
+  .barra { padding: 8px 12px; gap: 4px; }
+  .lateral { border-bottom: 1px solid var(--linha); padding-bottom: 8px; }
+  .lateral > summary { cursor: pointer; padding: 6px 0; margin: 0; }
+}

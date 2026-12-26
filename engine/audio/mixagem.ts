@@ -1,26 +1,26 @@
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { executarProcesso } from '../ambiente/processos.ts';
 import type { TimelineProjeto } from '../contratos.ts';
 
 const SR_FINAL = 48000;
 
-function rodarFfmpeg(args: string[]): void {
-  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', ...args], { encoding: 'utf-8' });
-  if (r.status !== 0) {
-    throw new Error(`FFmpeg falhou na mixagem de áudio: ${r.stderr || r.stdout}`);
+async function rodarFfmpeg(args: string[]): Promise<void> {
+  const r = await executarProcesso('ffmpeg', ['-v', 'error', '-y', ...args]);
+  if (r.codigo !== 0) {
+    throw new Error(`FFmpeg falhou na mixagem de áudio: ${r.erro || r.saida}`);
   }
 }
 
-function normalizarVoz(origemAbs: string, pastaInterm: string, lufsAlvo = -16): string {
+async function normalizarVoz(origemAbs: string, pastaInterm: string, lufsAlvo = -16): Promise<string> {
   const h = createHash('sha1').update(origemAbs).update(String(lufsAlvo)).digest('hex').slice(0, 10);
   const destino = path.join(pastaInterm, 'falas_norm', `${h}_${path.basename(origemAbs)}.wav`);
   if (existsSync(destino) && statSync(destino).mtimeMs >= statSync(origemAbs).mtimeMs) {
     return destino;
   }
   mkdirSync(path.dirname(destino), { recursive: true });
-  rodarFfmpeg([
+  await rodarFfmpeg([
     '-i',
     origemAbs,
     '-af',
@@ -36,13 +36,13 @@ function normalizarVoz(origemAbs: string, pastaInterm: string, lufsAlvo = -16): 
 
 // Mixa voz (audio unico ElevenLabs OU clipes TTS) + foley + musica opcional com sidechain ducking.
 // Salva audio_final.wav em 48 kHz estereo (preservado no projeto mesmo apos limpeza de intermediarios).
-export function mixarAudioProjeto(
+export async function mixarAudioProjeto(
   timeline: TimelineProjeto,
   pastaIntermediarios: string,
   saidaWavAbs: string,
   caminhoMusicaAbs?: string,
   lufsVoz = -16,
-): void {
+): Promise<void> {
   mkdirSync(path.dirname(saidaWavAbs), { recursive: true });
   const fps = timeline.formato.fps;
   const totalSeg = timeline.duracao / fps;
@@ -61,13 +61,13 @@ export function mixarAudioProjeto(
   // 1. Barramento de Voz
   const nosVoz: string[] = [];
   if (timeline.audio_unico) {
-    const norm = normalizarVoz(timeline.audio_unico, pastaIntermediarios, lufsVoz);
+    const norm = await normalizarVoz(timeline.audio_unico, pastaIntermediarios, lufsVoz);
     const i = addEntrada(['-i', norm]);
     filtros.push(`[${i}:a]${prep},apad,atrim=0:${T}[voz_unica]`);
     nosVoz.push('[voz_unica]');
   } else {
     for (const f of timeline.falas) {
-      const norm = normalizarVoz(f.arquivo, pastaIntermediarios, lufsVoz);
+      const norm = await normalizarVoz(f.arquivo, pastaIntermediarios, lufsVoz);
       const i = addEntrada(['-i', norm]);
       const atrasoAmostras = Math.round((f.inicio * SR_FINAL) / fps);
       filtros.push(`[${i}:a]${prep},adelay=${atrasoAmostras}S|${atrasoAmostras}S[f${i}]`);
@@ -101,7 +101,7 @@ export function mixarAudioProjeto(
   }
 
   if (nosVoz.length === 0 && nosFoley.length === 0 && nosMusica.length === 0) {
-    rodarFfmpeg(['-f', 'lavfi', '-i', `anullsrc=r=${SR_FINAL}:cl=stereo`, '-t', T, saidaWavAbs]);
+    await rodarFfmpeg(['-f', 'lavfi', '-i', `anullsrc=r=${SR_FINAL}:cl=stereo`, '-t', T, saidaWavAbs]);
     return;
   }
 
@@ -146,7 +146,7 @@ export function mixarAudioProjeto(
     `${finais.join('')}amix=inputs=${finais.length}:normalize=0:duration=longest,apad,atrim=end_sample=${limiteAmostras},alimiter=limit=0.84:latency=1[saida]`,
   );
 
-  rodarFfmpeg([
+  await rodarFfmpeg([
     ...entradas,
     '-filter_complex',
     filtros.join(';'),

@@ -1,11 +1,9 @@
-import { existsSync, statSync } from 'node:fs';
-import path from 'node:path';
-import { RAIZ_DADOS } from '../caminhos.ts';
 import type { CenaRoteiro, ImagemDaCena, ManifestoProjeto, RoteiroParsed } from '../contratos.ts';
 import { buscarImagens, materializarImagemNoProjeto } from './imagens.ts';
+import { localizarArquivoDoRoteiro } from './arquivo_do_roteiro.ts';
 
 const CENAS_DE_FOTO = new Set(['doc_foto_cheia', 'doc_foto_texto']);
-const IMAGEM_REMOTA = /^(https?:|data:)/;
+const IMAGEM_REMOTA = /^(https?:\/\/|data:image\/)/;
 
 type Vinculos = Record<string, ImagemDaCena>;
 
@@ -14,8 +12,19 @@ export function lerImagemDaCena(cena: CenaRoteiro): string {
 }
 
 export function localizarImagemDoProjeto(imagem: string, pastaAbs: string): string | null {
-  const candidatos = [path.join(pastaAbs, imagem), path.join(RAIZ_DADOS, imagem)];
-  return candidatos.find((c) => existsSync(c) && statSync(c).isFile()) ?? null;
+  return localizarArquivoDoRoteiro(imagem, pastaAbs, 'imagem');
+}
+
+function temImagemUtilizavel(imagem: string, pastaAbs: string): boolean {
+  return IMAGEM_REMOTA.test(imagem) || localizarImagemDoProjeto(imagem, pastaAbs) !== null;
+}
+
+// Sem isto a composição ainda pediria ao navegador o arquivo recusado.
+function descartarImagensInutilizaveis(roteiro: RoteiroParsed, pastaAbs: string): void {
+  for (const cena of roteiro.cenas) {
+    const imagem = lerImagemDaCena(cena);
+    if (imagem && !temImagemUtilizavel(imagem, pastaAbs)) delete cena.params.imagem;
+  }
 }
 
 export function aplicarVinculosDeImagens(roteiro: RoteiroParsed, vinculos: Vinculos = {}): void {
@@ -26,8 +35,7 @@ export function aplicarVinculosDeImagens(roteiro: RoteiroParsed, vinculos: Vincu
 }
 
 export function listarCenasSemImagem(roteiro: RoteiroParsed, pastaAbs: string): string[] {
-  const temImagem = (imagem: string) =>
-    Boolean(imagem) && (IMAGEM_REMOTA.test(imagem) || localizarImagemDoProjeto(imagem, pastaAbs) !== null);
+  const temImagem = (imagem: string) => Boolean(imagem) && temImagemUtilizavel(imagem, pastaAbs);
   return roteiro.cenas
     .filter((c) => (CENAS_DE_FOTO.has(c.tipo) || c.busca_imagem) && !temImagem(lerImagemDaCena(c)))
     .map((c) => c.id);
@@ -117,5 +125,6 @@ export async function resolverImagensDasCenas(
   distribuirFotosAvulsas(roteiro, manifesto, vinculos, pastaAbs);
   manifesto.imagens_por_cena = vinculos;
   aplicarVinculosDeImagens(roteiro, vinculos);
+  descartarImagensInutilizaveis(roteiro, pastaAbs);
   return listarCenasSemImagem(roteiro, pastaAbs);
 }

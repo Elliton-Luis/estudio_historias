@@ -14,7 +14,7 @@ import {
   salvarTimelineEmCache,
 } from './timeline_do_projeto.ts';
 
-export function registrarQualidade(
+export async function registrarQualidade(
   manifesto: ManifestoProjeto,
   opcoes: {
     caminhoVideoMp4: string;
@@ -25,9 +25,9 @@ export function registrarQualidade(
     perfil: PerfilVideo;
     cenasSemImagem: string[];
   },
-): void {
+): Promise<void> {
   const pastaAbs = path.join(RAIZ_DADOS, manifesto.caminhos.pasta_projeto);
-  const relatorio = avaliarQualidadeProjeto({
+  const relatorio = await avaliarQualidadeProjeto({
     ...opcoes,
     caminhoAudioWav: path.join(pastaAbs, 'audio_final.wav'),
     modoVoz: manifesto.modo_voz,
@@ -55,7 +55,7 @@ export function precisaReavaliarFinal(manifesto: ManifestoProjeto): boolean {
 }
 
 // Avalia o MP4 final existente sem renderizar. Só vale depois de verificarFinalAtualizado.
-export function reavaliarVideoFinal(manifesto: ManifestoProjeto): void {
+export async function reavaliarVideoFinal(manifesto: ManifestoProjeto): Promise<void> {
   const perfil = carregarPerfil(manifesto.perfil);
   const pastaAbs = path.join(RAIZ_DADOS, manifesto.caminhos.pasta_projeto);
   mkdirSync(path.join(pastaAbs, 'intermediarios'), { recursive: true });
@@ -66,13 +66,13 @@ export function reavaliarVideoFinal(manifesto: ManifestoProjeto): void {
   let timeline = lerTimelineEmCache(manifesto, hashAudioIn, roteiro, pastaAbs);
   if (!timeline) {
     // O audio_final.wav pode ser de uma prévia posterior: mixa de novo com as entradas do vídeo final.
-    timeline = montarTimelineDoProjeto(manifesto, roteiro, perfil, pastaAbs);
-    mixarTimelineDoProjeto(timeline, roteiro, perfil, pastaAbs, path.join(pastaAbs, 'audio_final.wav'));
+    timeline = await montarTimelineDoProjeto(manifesto, roteiro, perfil, pastaAbs);
+    await mixarTimelineDoProjeto(timeline, roteiro, perfil, pastaAbs, path.join(pastaAbs, 'audio_final.wav'));
     salvarTimelineEmCache(timeline, pastaAbs);
     manifesto.etapas.audio = { ...manifesto.etapas.audio, status: 'concluido', hash_entrada: hashAudioIn };
   }
 
-  registrarQualidade(manifesto, {
+  await registrarQualidade(manifesto, {
     caminhoVideoMp4: path.join(RAIZ_DADOS, manifesto.caminhos.output_final_mp4!),
     alvo: 'final',
     escalaEsperada: 1,

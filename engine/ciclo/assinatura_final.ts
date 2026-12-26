@@ -4,6 +4,7 @@ import path from 'node:path';
 import { DIR_PERFIS, RAIZ_DADOS } from '../caminhos.ts';
 import type { ManifestoProjeto, RoteiroParsed } from '../contratos.ts';
 import { lerImagemDaCena, localizarImagemDoProjeto } from '../midia/imagens_das_cenas.ts';
+import { localizarArquivoDoRoteiro } from '../midia/arquivo_do_roteiro.ts';
 import { interpretarRoteiro } from '../roteiro/parser.ts';
 
 const MENSAGEM_FINAL_ANTIGO =
@@ -39,13 +40,18 @@ export function calcularAssinaturaFinal(manifesto: ManifestoProjeto): string {
   const arqRoteiro = path.join(pastaAbs, manifesto.caminhos.roteiro);
   const textoRoteiro = existsSync(arqRoteiro) ? readFileSync(arqRoteiro, 'utf-8') : '';
   const roteiro = interpretarSePossivel(textoRoteiro, manifesto);
-  const audio = manifesto.caminhos.audio_original ?? roteiro?.audio_externo;
+  const doRoteiro = roteiro?.audio_externo
+    ? localizarArquivoDoRoteiro(roteiro.audio_externo, pastaAbs, 'audio')
+    : null;
+  const audio = manifesto.caminhos.audio_original
+    ? path.join(pastaAbs, manifesto.caminhos.audio_original)
+    : doRoteiro;
   const assinarImagem = (imagem: string) => assinarArquivo(localizarImagemDoProjeto(imagem, pastaAbs));
 
   const conteudo = JSON.stringify({
     roteiro: textoRoteiro,
     modo_voz: manifesto.modo_voz,
-    audio: audio ? assinarArquivo(path.join(pastaAbs, audio)) : null,
+    audio: assinarArquivo(audio),
     vinculos: Object.entries(manifesto.imagens_por_cena ?? {})
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([cena, v]) => [cena, v.caminho, v.busca ?? null, assinarImagem(v.caminho)]),

@@ -177,7 +177,7 @@ test('Cabine HTTP local serve UI, API de estado, streaming Range 206 e bloqueia 
   const rHtml = await fetch(`${base}/`);
   assert.equal(rHtml.status, 200);
   const html = await rHtml.text();
-  assert.match(html, /Cabine 2D/i);
+  assert.match(html, /<title>Cabine<\/title>/);
 
   const rEstado = await fetch(`${base}/api/estado`);
   assert.equal(rEstado.status, 200);

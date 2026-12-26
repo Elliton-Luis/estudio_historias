@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cabine</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/pagina/estilo.css">
+  <link rel="stylesheet" href="/pagina/estilo_componentes.css">
+  <script type="module" src="/pagina/principal.js"></script>
+</head>
+<body>
+  <header class="barra">
+    <span class="marca">Cabine</span>
+    <span id="conexao" class="conexao" role="status"></span>
+    <button type="button" id="abrir-modelos" class="botao discreto" data-abrir="janela-modelos" hidden>Modelos</button>
+    <button type="button" class="botao discreto" data-abrir="janela-arquivos">Arquivos</button>
+    <button type="button" class="botao discreto" data-abrir="janela-configuracoes">Configurações</button>
+  </header>
+  <main id="sem-projeto" class="boas-vindas" hidden>
+    <h1>Comece pelo agente</h1>
+    <ul class="invalidos suave"></ul>
+    <ol>
+      <li>Abra o seu agente de IA na pasta deste projeto.</li>
+      <li>Peça o vídeo. Por exemplo:
+        <p class="exemplo" id="pedido-exemplo">Crie um vídeo vertical de 40 segundos sobre a história do Pix.</p>
+        <button type="button" class="botao primario" id="copiar-exemplo">Copiar pedido</button>
+      </li>
+      <li>Acompanhe aqui. O projeto aparece sozinho.</li>
+    </ol>
+    <h2>Modelos</h2>
+    <ul id="modelos-da-tela-inicial" class="modelos"></ul>
+  </main>
+  <div id="painel" class="painel" hidden>
+    <details id="lateral" class="lateral">
+      <summary>Projetos</summary>
+      <nav aria-label="Projetos"><ul id="lista-projetos"></ul><ul class="invalidos suave"></ul></nav>
+    </details>
+    <main id="centro">
+      <section class="topo" aria-labelledby="titulo">
+        <p id="estado" class="estado"></p>
+        <h1 id="titulo"></h1>
+        <p id="resumo" class="suave"></p>
+        <div id="erro-tarefa" class="alerta erro" role="alert" hidden></div>
+        <p id="proxima" class="proxima" role="status"></p>
+        <progress id="progresso" max="100" aria-label="Andamento da tarefa" hidden></progress>
+        <div class="acoes">
+          <button type="button" id="acao-principal" class="botao primario" hidden></button>
+          <button type="button" id="gerar-previa" class="botao">Gerar prévia</button>
+          <button type="button" id="gerar-final" class="botao">Gerar vídeo final</button>
+          <button type="button" id="aprovar" class="botao">Aprovar</button>
+          <button type="button" id="copiar-locucao" class="botao">Copiar texto da locução</button>
+        </div>
+      </section>
+      <section id="secao-video" aria-label="Vídeo">
+        <div class="titulo-secao">
+          <h2 id="rotulo-video">Vídeo</h2>
+          <button type="button" id="voltar-video" class="botao" hidden>Voltar ao vídeo completo</button>
+          <button type="button" id="citar-instante" class="botao discreto">Citar este instante</button>
+        </div>
+        <video id="video" controls preload="metadata" playsinline></video>
+      </section>
+      <section id="secao-cenas" aria-labelledby="titulo-cenas">
+        <h2 id="titulo-cenas">Cenas</h2>
+        <ul id="lista-cenas" class="cenas"></ul>
+      </section>
+      <section aria-labelledby="titulo-roteiro">
+        <div class="titulo-secao">
+          <h2 id="titulo-roteiro">Roteiro</h2>
+          <button type="button" id="citar-roteiro" class="botao discreto">Citar</button>
+        </div>
+        <div id="roteiro-mudou" class="alerta aviso" role="alert" hidden>
+          <span>O arquivo mudou no disco.</span>
+          <button type="button" id="recarregar-roteiro" class="botao">Recarregar e descartar a minha edição</button>
+        </div>
+        <label for="roteiro" class="oculto">Texto do roteiro</label>
+        <textarea id="roteiro" rows="16" spellcheck="false" placeholder="O agente escreve o roteiro aqui. Você também pode colar um e salvar."></textarea>
+        <div id="erro-roteiro" class="alerta erro" role="alert" hidden></div>
+        <div class="acoes">
+          <label for="voz">Voz</label>
+          <select id="voz">
+            <option value="externo">Áudio externo</option><option value="sem_voz">Sem voz</option><option value="tts_kokoro">Kokoro</option><option value="tts_magpie">Magpie</option>
+          </select>
+          <button type="button" id="salvar-roteiro" class="botao">Salvar</button>
+          <span id="roteiro-situacao" class="suave" role="status"></span>
+        </div>
+      </section>
+      <details id="qualidade" class="qualidade">
+        <summary id="qualidade-resumo">Qualidade</summary>
+        <ul id="qualidade-itens"></ul>
+        <dl id="qualidade-medidas"></dl>
+      </details>
+    </main>
+    <aside class="direita">
+      <section aria-labelledby="titulo-recados">
+        <h2 id="titulo-recados">Recados para o agente</h2>
+        <form id="form-recado">
+          <p class="alvo">Sobre: <strong id="alvo-recado">o projeto</strong>
+            <button type="button" id="limpar-alvo" class="botao discreto" hidden>Tirar citação</button></p>
+          <label for="texto-recado" class="oculto">Recado</label>
+          <textarea id="texto-recado" rows="3" maxlength="1000" placeholder="Ex.: troque a foto desta cena."></textarea>
+          <div id="erro-recado" class="alerta erro" role="alert" hidden></div>
+          <button type="submit" class="botao">Deixar recado</button>
+        </form>
+        <p class="suave">Depois, peça ao agente: "leia os recados".</p>
+        <ul id="recados-abertos" class="recados"></ul>
+        <details id="resolvidos" hidden>
+          <summary id="resumo-resolvidos">Resolvidos</summary>
+          <ul id="recados-resolvidos" class="recados"></ul>
+        </details>
+      </section>
+      <section aria-labelledby="titulo-arquivos">
+        <h2 id="titulo-arquivos">Arquivos</h2>
+        <div class="soltar">
+          <p>Arraste arquivos para a página. Eles vão para <code>input/</code>.</p>
+          <label class="botao" for="escolher-arquivo">Escolher arquivo</label>
+          <input type="file" id="escolher-arquivo" class="oculto" multiple>
+        </div>
+        <h3>Esperando em input/</h3>
+        <ul id="lista-input" class="arquivos"></ul>
+        <p id="input-vazio" class="suave">Nada por enquanto.</p>
+        <h3 id="titulo-do-projeto">Já no projeto</h3>
+        <ul id="lista-do-projeto" class="arquivos"></ul>
+      </section>
+    </aside>
+  </div>
+  <dialog id="janela-aprovar" aria-labelledby="titulo-aprovar">
+    <form method="dialog">
+      <h2 id="titulo-aprovar">Aprovar o vídeo?</h2>
+      <p>A aprovação apaga os arquivos intermediários. Roteiro, áudio e vídeo final ficam.</p>
+      <p class="suave">Assista ao vídeo inteiro antes de aprovar.</p>
+      <fieldset id="campo-guardar">
+        <legend>Guardar no acervo para outros vídeos</legend>
+        <div id="lista-guardar"></div>
+      </fieldset>
+      <div class="acoes">
+        <button class="botao primario" value="sim">Aprovar</button>
+        <button class="botao" value="nao" autofocus>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="janela-modelos" class="larga" aria-labelledby="titulo-janela-modelos">
+    <div class="titulo-secao">
+      <h2 id="titulo-janela-modelos">Modelos</h2><form method="dialog"><button class="botao">Fechar</button></form>
+    </div>
+    <ul id="modelos-do-menu" class="modelos"></ul>
+  </dialog>
+  <dialog id="janela-modelo" class="larga" aria-labelledby="titulo-modelo">
+    <div class="titulo-secao">
+      <h2 id="titulo-modelo">Modelo</h2><form method="dialog"><button class="botao">Fechar</button></form>
+    </div>
+    <video id="video-do-modelo" controls loop playsinline></video>
+  </dialog>
+  <dialog id="janela-arquivos" class="larga" aria-labelledby="titulo-janela-arquivos">
+    <div class="titulo-secao">
+      <h2 id="titulo-janela-arquivos">Fotos e acervo</h2><form method="dialog"><button class="botao">Fechar</button></form>
+    </div>
+    <form id="form-busca" class="acoes">
+      <label for="busca">Buscar fotos livres</label>
+      <input type="search" id="busca" placeholder="Ex.: central bank">
+      <button class="botao">Buscar</button>
+    </form>
+    <p id="busca-situacao" role="status" class="suave"></p>
+    <ul id="lista-fotos" class="fotos"></ul>
+    <h3>Acervo</h3>
+    <ul id="lista-acervo" class="fotos"></ul>
+    <p id="acervo-vazio" class="suave">O acervo está vazio. A aprovação de um vídeo guarda itens aqui.</p>
+  </dialog>
+  <dialog id="janela-configuracoes" aria-labelledby="titulo-configuracoes">
+    <div class="titulo-secao">
+      <h2 id="titulo-configuracoes">Configurações</h2><form method="dialog"><button class="botao">Fechar</button></form>
+    </div>
+    <form id="form-limpeza">
+      <fieldset>
+        <legend>Limpeza</legend>
+        <label><input type="checkbox" name="escopo" value="intermediarios" checked> Arquivos intermediários e caches</label>
+        <label><input type="checkbox" name="escopo" value="assets_baixados"> Fotos e músicas do acervo</label>
+        <label><input type="checkbox" name="escopo" value="projetos_e_outputs"> Todos os projetos, input/ e output/</label>
+        <label><input type="checkbox" name="escopo" value="configuracoes"> Preferências da Cabine</label>
+      </fieldset>
+      <button type="button" id="simular" class="botao">Simular</button>
+      <p id="resultado-limpeza" role="status"></p>
+      <label for="confirmacao">Para apagar, digite CONFIRMAR_LIMPEZA</label>
+      <input type="text" id="confirmacao" autocomplete="off">
+      <button id="executar-limpeza" class="botao perigo" disabled>Apagar</button>
+    </form>
+  </dialog>
+  <div id="solte-aqui" class="solte-aqui" hidden>Solte para enviar a input/</div>
+  <div id="aviso" class="aviso-flutuante" role="status" popover="manual"></div>
+</body>
+</html>

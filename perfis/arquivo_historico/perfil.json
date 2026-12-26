@@ -4,7 +4,7 @@
   "descricao": "Mesa escura de arquivo com fotografias em ficha creme envelhecida, etiquetas datilografadas em Special Elite, títulos clássicos em Cinzel e grão fino 1080p.",
   "proporcao_padrao": "16:9",
   "fps_padrao": 24,
-  "grao_1080p": 0.1,
+  "grao_1080p": 0,
   "vinheta": 0.42,
   "transicao_padrao": "dissolve",
   "exige_fala_por_padrao": true,

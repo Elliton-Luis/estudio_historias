@@ -36,7 +36,7 @@ test('comp. 4: o processo Python aberto pela engine recebe PYTHONUTF8=1', (t) =>
   const modulo = pathToFileURL(path.join(copia.raiz, 'engine/audio/adaptadores_voz.ts')).href;
   const programa = `const m = await import(${JSON.stringify(modulo)});
     const { readFileSync } = await import('node:fs');
-    console.log(readFileSync(m.resolverArquivoSom('som_de_prova'), 'utf-8'));`;
+    console.log(readFileSync(await m.resolverArquivoSom('som_de_prova'), 'utf-8'));`;
 
   const r = spawnSync(process.execPath, ['--input-type=module', '-e', programa], { encoding: 'utf-8', env });
 

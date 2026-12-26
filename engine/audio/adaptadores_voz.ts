@@ -1,9 +1,10 @@
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { executarProcesso } from '../ambiente/processos.ts';
 import { ambienteDoPython, exigirPython } from '../ambiente/python.ts';
 import { DIR_ASSETS, DIR_ENGINE } from '../caminhos.ts';
+import { localizarArquivoDoRoteiro } from '../midia/arquivo_do_roteiro.ts';
 import type { ModoVozProjeto, RoteiroParsed } from '../contratos.ts';
 
 export type AlinhamentoCenaUnico = {
@@ -42,7 +43,7 @@ export type ResultadoAudioSemVoz = {
 export type ResultadoAudioVoz = ResultadoAudioUnico | ResultadoAudioClipes | ResultadoAudioSemVoz;
 
 // Resolve um efeito sonoro para um caminho .wav absoluto (acervo assets/sons/ ou sintese sfx.py).
-export function resolverArquivoSom(nomeSom: string, pastaProjeto?: string): string {
+export async function resolverArquivoSom(nomeSom: string, pastaProjeto?: string): Promise<string> {
   if (pastaProjeto) {
     const localProj = path.join(pastaProjeto, 'originais', `${nomeSom}.wav`);
     if (existsSync(localProj)) return localProj;
@@ -50,23 +51,22 @@ export function resolverArquivoSom(nomeSom: string, pastaProjeto?: string): stri
   const emAssets = path.join(DIR_ASSETS, 'sons', `${nomeSom}.wav`);
   if (existsSync(emAssets)) return emAssets;
 
-  const r = spawnSync(exigirPython('principal'), [path.join(DIR_ENGINE, 'audio/sfx.py'), nomeSom], {
-    encoding: 'utf-8',
+  const r = await executarProcesso(exigirPython('principal'), [path.join(DIR_ENGINE, 'audio/sfx.py'), nomeSom], {
     env: ambienteDoPython(),
   });
-  if (r.status !== 0 || !existsSync(emAssets)) {
-    throw new Error(`Não foi possível resolver ou sintetizar o som "${nomeSom}": ${r.stderr || ''}`);
+  if (r.codigo !== 0 || !existsSync(emAssets)) {
+    throw new Error(`Não foi possível resolver ou sintetizar o som "${nomeSom}": ${r.erro}`);
   }
   return emAssets;
 }
 
-export function prepararAudioVoz(
+export async function prepararAudioVoz(
   roteiro: RoteiroParsed,
   modoVoz: ModoVozProjeto,
   pastaProjeto: string,
   pastaIntermediarios: string,
   caminhoAudioExternoAbs?: string,
-): ResultadoAudioVoz {
+): Promise<ResultadoAudioVoz> {
   mkdirSync(pastaIntermediarios, { recursive: true });
 
   if (modoVoz === 'sem_voz') {
@@ -76,7 +76,9 @@ export function prepararAudioVoz(
   if (modoVoz === 'externo') {
     const arqAudio =
       caminhoAudioExternoAbs ??
-      (roteiro.audio_externo ? path.join(pastaProjeto, roteiro.audio_externo) : undefined);
+      (roteiro.audio_externo
+        ? (localizarArquivoDoRoteiro(roteiro.audio_externo, pastaProjeto, 'audio') ?? undefined)
+        : undefined);
     if (!arqAudio || !existsSync(arqAudio)) {
       throw new Error('Modo de voz externo selecionado, mas nenhum arquivo de áudio foi encontrado no projeto.');
     }
@@ -96,13 +98,13 @@ export function prepararAudioVoz(
     if (!existsSync(arqCache)) {
       const arqCenasIn = path.join(pastaIntermediarios, 'cenas_alinhar.json');
       writeFileSync(arqCenasIn, JSON.stringify(payloadCenas, null, 2), 'utf-8');
-      const r = spawnSync(
+      const r = await executarProcesso(
         exigirPython('ia'),
         [path.join(DIR_ENGINE, 'audio/alinhar.py'), '--unico', arqAudio, arqCenasIn, arqCache],
-        { encoding: 'utf-8', env: ambienteDoPython() },
+        { env: ambienteDoPython() },
       );
-      if (r.status !== 0 || !existsSync(arqCache)) {
-        throw new Error(`Falha ao alinhar áudio externo com o roteiro: ${r.stderr || r.stdout}`);
+      if (r.codigo !== 0 || !existsSync(arqCache)) {
+        throw new Error(`Falha ao alinhar áudio externo com o roteiro: ${r.erro || r.saida}`);
       }
     }
 
@@ -145,12 +147,13 @@ export function prepararAudioVoz(
     JSON.stringify({ vozes, cenas: roteiro.cenas }, null, 2),
     'utf-8',
   );
-  const r = spawnSync(exigirPython('principal'), [path.join(DIR_ENGINE, 'audio/tts.py'), arqEntradaTts, pastaIntermediarios], {
-    encoding: 'utf-8',
-    env: ambienteDoPython(),
-  });
-  if (r.status !== 0) {
-    throw new Error(`Falha na síntese TTS (${provedorPadrao}): ${r.stderr || r.stdout}`);
+  const r = await executarProcesso(
+    exigirPython('principal'),
+    [path.join(DIR_ENGINE, 'audio/tts.py'), arqEntradaTts, pastaIntermediarios],
+    { env: ambienteDoPython() },
+  );
+  if (r.codigo !== 0) {
+    throw new Error(`Falha na síntese TTS (${provedorPadrao}): ${r.erro || r.saida}`);
   }
 
   const manifestoFalas = JSON.parse(

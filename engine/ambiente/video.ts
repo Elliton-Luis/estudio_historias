@@ -1,5 +1,5 @@
-import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { executarProcesso } from './processos.ts';
 
 const VALORES_GL = ['angle', 'swangle', 'egl', 'swiftshader', 'vulkan'] as const;
 export type Gl = (typeof VALORES_GL)[number];
@@ -23,35 +23,50 @@ export function escolherGl(
   return plataforma === 'linux' && !existeGpu ? 'swangle' : 'angle';
 }
 
-function codificaClipeDeTeste(codificador: Codificador): boolean {
-  const r = spawnSync(
-    'ffmpeg',
-    ['-v', 'error', '-f', 'lavfi', '-i', 'color=c=black:s=320x240:r=30:d=0.2',
-      '-vf', 'format=nv12', '-c:v', codificador, '-f', 'null', '-'],
-    { stdio: 'ignore', timeout: TEMPO_MAXIMO_TESTE_MS },
-  );
-  return r.status === 0;
+async function codificaClipeDeTeste(codificador: Codificador): Promise<boolean> {
+  try {
+    const r = await executarProcesso(
+      'ffmpeg',
+      ['-v', 'error', '-f', 'lavfi', '-i', 'color=c=black:s=320x240:r=30:d=0.2',
+        '-vf', 'format=nv12', '-c:v', codificador, '-f', 'null', '-'],
+      { tempoMaximoMs: TEMPO_MAXIMO_TESTE_MS },
+    );
+    return r.codigo === 0;
+  } catch {
+    // Sem FFmpeg nenhuma placa serve; a composição dá o erro com a instrução.
+    return false;
+  }
 }
 
 let codificadorDetectado: Codificador | null = null;
 
-export function escolherCodificador(
-  opcoes: { plataforma?: NodeJS.Platform; variavel?: string; testar?: (codificador: Codificador) => boolean } = {},
-): Codificador {
+export async function escolherCodificador(
+  opcoes: {
+    plataforma?: NodeJS.Platform;
+    variavel?: string;
+    testar?: (codificador: Codificador) => boolean | Promise<boolean>;
+  } = {},
+): Promise<Codificador> {
   const variavel = 'variavel' in opcoes ? opcoes.variavel : process.env.HS_CODIFICADOR;
   if (variavel === 'cpu') return 'libx264';
   if (!opcoes.testar && !opcoes.plataforma && codificadorDetectado) return codificadorDetectado;
 
   const candidatos: Codificador[] = ['h264_nvenc', 'h264_qsv'];
   if ((opcoes.plataforma ?? process.platform) === 'win32') candidatos.push('h264_amf');
-  const escolhido = candidatos.find(opcoes.testar ?? codificaClipeDeTeste) ?? 'libx264';
+  const testar = opcoes.testar ?? codificaClipeDeTeste;
+  let escolhido: Codificador = 'libx264';
+  for (const candidato of candidatos) {
+    if (await testar(candidato)) {
+      escolhido = candidato;
+      break;
+    }
+  }
   if (!opcoes.testar && !opcoes.plataforma) codificadorDetectado = escolhido;
   return escolhido;
 }
 
-export function argumentosDoCodificador(codificador: Codificador, grao: number): string[] {
-  const limiteDeTaxa = ['-maxrate', '12M', '-bufsize', '24M'];
-  if (codificador !== 'libx264') return ['-c:v', codificador, '-b:v', '11M', ...limiteDeTaxa];
-  const ajusteDeGrao = grao >= 0.1 ? ['-tune', 'grain'] : [];
-  return ['-c:v', 'libx264', '-preset', 'slow', '-crf', '16', ...ajusteDeGrao, ...limiteDeTaxa, '-pix_fmt', 'yuv420p'];
+export function argumentosDoCodificador(codificador: Codificador): string[] {
+  const limiteDeTaxa = ['-maxrate', '8M', '-bufsize', '16M'];
+  if (codificador !== 'libx264') return ['-c:v', codificador, '-b:v', '8M', ...limiteDeTaxa];
+  return ['-c:v', 'libx264', '-preset', 'slow', '-crf', '18', ...limiteDeTaxa, '-pix_fmt', 'yuv420p', '-profile:v', 'high'];
 }

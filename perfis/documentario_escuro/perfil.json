@@ -4,7 +4,7 @@
   "descricao": "Documentário sóbrio em fundo escuro com destaque dourado, títulos em Barlow Condensed, números em Oswald, texto em EB Garamond e fotografias com Ken Burns suave.",
   "proporcao_padrao": "16:9",
   "fps_padrao": 24,
-  "grao_1080p": 0.06,
+  "grao_1080p": 0,
   "vinheta": 0.35,
   "transicao_padrao": "dissolve",
   "exige_fala_por_padrao": true,
