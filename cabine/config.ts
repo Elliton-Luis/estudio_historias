@@ -14,7 +14,7 @@ export type ConfigCabine = {
 export const CONFIG_PADRAO: ConfigCabine = {
   perfil_padrao: 'colagem_editorial',
   modo_voz_padrao: 'externo',
-  provedor_texto: 'nvidia',
+  provedor_texto: 'agente',
   auto_avancar_previa: true,
 };
 

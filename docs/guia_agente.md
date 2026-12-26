@@ -13,7 +13,7 @@ Manual direto para produzir vídeos neste estúdio mantendo separação entre `e
    Leia sempre `perfis/<id>/REGRAS.md` do perfil escolhido antes de redigir um roteiro.
 2. **Entradas agnósticas (`input/` ou CLI/Cabine):**
    - **Roteiro + Áudio ElevenLabs em `input/`:** basta rodar `npm run -s cli -- criar --perfil=<id> --avancar`. Os arquivos saem de `input/` para `projetos/<perfil>/<id>/originais/` (`input/` fica limpo) e a prévia já é gerada e medida.
-   - **Apenas Tema (para gravar no ElevenLabs depois):** crie o projeto (ou escreva `roteiro.txt` e importe). O projeto entrega `locucao_elevenlabs.txt` limpo e pausa em `aguardando_audio` até o usuário colocar o MP3/WAV em `input/` e rodar `npm run -s cli -- anexar-audio <id>`.
+   - **Apenas Tema (fluxo padrão com Agente aberto no projeto):** você (agente) pesquisa o tema, lê `perfis/<id>/REGRAS.md`, escreve `roteiro.txt` e cria/atualiza o projeto. O sistema gera `locucao_elevenlabs.txt` limpo e pausa em `aguardando_audio` até o usuário colocar o MP3/WAV do ElevenLabs em `input/` (ou enviar pela Cabine Web em `http://localhost:3000`, que reflete ao vivo toda mudança feita no disco pelo agente). Provedores LLM externos (`nvidia`/`api`) são apenas fallbacks opcionais.
    - **Sem Narração (Foley + Tiras) ou Fallback TTS:** passe `--sem-voz`, `--modo-voz=tts_kokoro` ou `--modo-voz=tts_magpie`.
 3. **Revisar Prévia e Qualidade:**
    - `npm run -s conferir -- <id_projeto>` gera/atualiza apenas os segmentos alterados, monta `intermediarios/conferir.jpg` + `previa.mp4` e roda a avaliação automática de qualidade (`qualidade.json`).

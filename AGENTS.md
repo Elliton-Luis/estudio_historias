@@ -2,9 +2,13 @@
 
 Regras para qualquer agente de IA neste projeto. Nenhuma integração com um agente específico é necessária.
 
-## Contexto
+## Contexto e Fluxo Principal (Agente + Cabine Web)
 
-Estúdio modular de vídeos e documentários **100% 2D** (9:16 vertical e 16:9 horizontal), organizado rigorosamente em **3 camadas independentes**:
+Estúdio modular de vídeos e documentários **100% 2D** (9:16 vertical e 16:9 horizontal). **O fluxo principal de uso é o usuário abrir este repositório em qualquer Agente de IA e ir construindo os vídeos junto com o agente**, enquanto acompanha visualmente cada etapa, cena e métrica na **Cabine Web** (`http://localhost:3000`, que sincroniza sozinha em tempo real via `/api/pulso` sempre que `manifesto.json` ou `input/` mudam no disco):
+- Se o usuário iniciar um projeto pela Cabine apenas com um **Tema**, o projeto fica em `aguardando_roteiro` em `projetos/<perfil>/<id>/`: você (agente) pesquisa o tema, lê `perfis/<perfil>/REGRAS.md`, escreve o `roteiro.txt` validado e roda `atualizarRoteiroProjeto` (ou salva e valida via CLI), entregando `locucao_elevenlabs.txt` para o ElevenLabs.
+- Assim que o usuário colocar o áudio do ElevenLabs em `input/` (ou enviar pela Cabine), anexe/avance a prévia e mostre os números de `qualidade`. As chamadas de LLM externas (`nvidia` / `api`) existem **apenas como fallback** opcional.
+
+A aplicação é organizada rigorosamente em **3 camadas independentes**:
 1. **`engine/`** — Núcleo técnico agnóstico de estilos (parser em memória, contratos plugáveis, alinhamento de áudio externo ElevenLabs + fallback TTS, mixagem 48 kHz, render incremental por segmento com prévia inteligente, validação automática de qualidade e limpeza seletiva de fábrica). **Nunca coloque `if (perfil === ...)` na `engine/`.**
 2. **`perfis/`** — Video Profiles fechados e previsíveis (`perfil.json` + `REGRAS.md` estrito + cenas 2D). Novos perfis são adicionados criando uma pasta em `perfis/` sem alterar a `engine/`.
 3. **`cabine/`** — Interface web local moderna (`http://localhost:3000`) e CLI unificado.

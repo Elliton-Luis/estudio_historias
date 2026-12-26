@@ -356,7 +356,19 @@ export async function criarProjeto(opcoes: OpcoesCriarProjeto): Promise<Manifest
     });
     writeFileSync(path.join(pastaAbs, 'prompt_roteiro.txt'), promptCompleto, 'utf-8');
 
-    const adaptador = obterAdaptadorTexto(opcoes.provedorTexto);
+    const provedorEscolhido = opcoes.provedorTexto ?? 'agente';
+    if (provedorEscolhido === 'agente') {
+      manifesto.status = 'aguardando_roteiro';
+      manifesto.etapas.roteiro = {
+        status: 'pausado',
+        progresso_pct: 40,
+        detalhe: `Aguardando o Agente aberto no projeto pesquisar e escrever roteiro.txt para o tema "${opcoes.tema.trim()}" (seguindo perfis/${perfil.id}/REGRAS.md).`,
+      };
+      salvarManifesto(manifesto);
+      return manifesto;
+    }
+
+    const adaptador = obterAdaptadorTexto(provedorEscolhido);
     if (adaptador.disponivel()) {
       try {
         const gerado = await gerarRoteiroValidado(adaptador, opcoes.modeloTexto, {

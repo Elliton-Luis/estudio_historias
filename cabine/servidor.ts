@@ -150,6 +150,18 @@ export function criarServidorCabine(): http.Server {
         return;
       }
 
+      if (metodo === 'GET' && rota === '/api/pulso') {
+        const inp = inspecionarInput();
+        const projs = listarProjetos();
+        const assinatura = JSON.stringify({
+          i: [inp.roteiros, inp.audios, inp.imagens, inp.outros],
+          p: projs.map((p) => [p.id, p.status, p.atualizado_em]),
+          t: [...tarefasAtivas.keys()],
+        });
+        responderJson(res, 200, { assinatura });
+        return;
+      }
+
       if (metodo === 'GET' && rota === '/api/estado') {
         responderJson(res, 200, {
           perfis: listarPerfis(),

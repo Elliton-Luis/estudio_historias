@@ -988,8 +988,20 @@ export function renderizarHtmlCabine(): string {
         </div>
 
         <div id="bloco-entrada-tema" class="field">
-          <label class="field-label">Tema ou Pauta do Vídeo (deixe em branco se já colocou <code>roteiro.txt</code> em <code>input/</code>)</label>
-          <input type="text" id="novo-tema" placeholder="Ex.: Como o anúncio da nova equipe econômica derrubou o dólar e puxou o Ibovespa" />
+          <div class="grid-2" style="gap:14px;">
+            <div>
+              <label class="field-label">Tema ou Pauta do Vídeo (deixe vazio se já colocou <code>roteiro.txt</code> em <code>input/</code>)</label>
+              <input type="text" id="novo-tema" placeholder="Ex.: Como o anúncio da nova equipe econômica derrubou o dólar e puxou o Ibovespa" />
+            </div>
+            <div>
+              <label class="field-label">Autor do Roteiro (quando iniciar só com Tema)</label>
+              <select id="novo-provedor-texto">
+                <option value="agente">Agente aberto no projeto (Padrão — pesquisa + REGRAS.md)</option>
+                <option value="nvidia">Fallback API — NVIDIA Build (.env)</option>
+                <option value="api">Fallback API — Servidor Local / OpenAI (.env)</option>
+              </select>
+            </div>
+          </div>
         </div>
 
         <div id="bloco-entrada-roteiro" class="field hidden">
@@ -1035,6 +1047,9 @@ export function renderizarHtmlCabine(): string {
         <div class="steps-rail" id="proc-etapas-rail"></div>
 
         <div class="actions-center">
+          <button class="btn hidden" id="btn-copiar-pedido-agente" onclick="copiarPedidoParaAgente()">
+            📋 Copiar comando para o Agente escrever o roteiro
+          </button>
           <button class="btn" onclick="executarPipeline('previa')">▶ Gerar / Retomar Prévia</button>
           <button class="btn btn-primary" onclick="executarPipeline('final')">★ Renderizar 100% Definitivo</button>
         </div>
@@ -1400,6 +1415,7 @@ export function renderizarHtmlCabine(): string {
           proporcao: document.getElementById('novo-proporcao').value || undefined,
           modoVoz: document.getElementById('novo-modo-voz').value,
           tema: document.getElementById('novo-tema').value.trim() || undefined,
+          provedorTexto: document.getElementById('novo-provedor-texto').value || 'agente',
           roteiroTexto: document.getElementById('novo-roteiro').value.trim() || undefined,
           duracaoAlvoS: Number(document.getElementById('novo-duracao').value) || 35,
           idioma: document.getElementById('novo-idioma').value,
@@ -1477,6 +1493,11 @@ export function renderizarHtmlCabine(): string {
         '</div>';
       }).join('');
       document.getElementById('proc-detalhe-ativo').textContent = ultimoDetalhe || 'Aguardando execução.';
+
+      const btnAgente = document.getElementById('btn-copiar-pedido-agente');
+      if (btnAgente) {
+        btnAgente.classList.toggle('hidden', m.status !== 'aguardando_roteiro');
+      }
 
       document.getElementById('proc-locucao-txt').value = locucaoElevenLabs || '';
       const editor = document.getElementById('proc-roteiro-txt');
@@ -1746,11 +1767,29 @@ export function renderizarHtmlCabine(): string {
       } catch (e) { avisa(e.message); }
     }
 
+    async function copiarPedidoParaAgente() {
+      if (!PROJETO_DETALHE?.manifesto) return;
+      const m = PROJETO_DETALHE.manifesto;
+      const cmd = 'Continue o projeto ' + m.id + ' (' + m.caminhos.pasta_projeto + '): pesquise o tema "' + (m.tema_inicial || m.titulo) + '", escreva o roteiro.txt obedecendo estritamente a perfis/' + m.perfil + '/REGRAS.md e atualize o projeto.';
+      await navigator.clipboard.writeText(cmd);
+      avisa('Instrução copiada! Cole no chat do seu Agente aberto no projeto.');
+    }
+
+    let ULTIMA_ASSINATURA = '';
     setInterval(async () => {
-      if (Object.keys(ESTADO.tarefas || {}).length > 0) {
-        await carregarEstado();
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const p = await api('/api/pulso');
+        if (ULTIMA_ASSINATURA && p.assinatura !== ULTIMA_ASSINATURA) {
+          ULTIMA_ASSINATURA = p.assinatura;
+          await carregarEstado();
+        } else if (!ULTIMA_ASSINATURA) {
+          ULTIMA_ASSINATURA = p.assinatura;
+        }
+      } catch {
+        // Servidor reiniciando
       }
-    }, 2200);
+    }, 1800);
 
     carregarEstado();
   </script>
