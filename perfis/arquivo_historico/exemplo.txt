@@ -1,0 +1,9 @@
+titulo: O diário do faroleiro
+perfil: arquivo_historico
+formato: 16:9
+
+== foto doc_foto_cheia | corte 4.4s | imagem="originais/imagens/farol.jpg" legenda="O farol e a casa do faroleiro" fonte="ARQUIVO C. 1890" movimento=zoom_in
+
+== registro doc_citacao | dissolve 2.8s | texto="Acendi a lâmpada antes do escurecer, como em todas as noites, e anotei o vento e o mar." destaque="lâmpada noites mar" autor="Diário de um faroleiro (texto fictício)"
+
+== rotina doc_foto_texto | dissolve 3.8s | imagem="originais/imagens/carta_nautica.jpg" fonte="CARTA NÁUTICA 1857" titulo="A rota pelo farol" texto="Sondagens e ilhas anotadas à mão guiavam os barcos até o porto." lado=direita movimento=zoom_in

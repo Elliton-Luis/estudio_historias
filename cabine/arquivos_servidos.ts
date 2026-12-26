@@ -44,8 +44,10 @@ function transmitir(res: http.ServerResponse, origem: Readable): void {
 function lerIntervalo(cabecalho: string | undefined, tamanho: number): { start: number; end: number } | null {
   const partes = cabecalho?.match(/bytes=(\d*)-(\d*)/);
   if (!partes) return null;
-  const start = partes[1] ? Number(partes[1]) : 0;
-  const end = partes[2] ? Math.min(tamanho - 1, Number(partes[2])) : tamanho - 1;
+  // "bytes=-5" pede os últimos 5 bytes, e não do começo até o byte 5.
+  const sufixo = !partes[1] && partes[2] ? Number(partes[2]) : null;
+  const start = sufixo === null ? Number(partes[1]) : Math.max(0, tamanho - sufixo);
+  const end = sufixo === null && partes[2] ? Math.min(tamanho - 1, Number(partes[2])) : tamanho - 1;
   return start <= end && start < tamanho ? { start, end } : null;
 }
 
@@ -66,6 +68,16 @@ function saiDoProjetoPorLink(arquivo: string): boolean {
   if (partes[0] === '..' || partes.length < 3) return false;
   const projeto = realpathSync.native(path.join(DIR_PROJETOS, partes[0], partes[1]));
   return !realpathSync.native(arquivo).startsWith(projeto + path.sep);
+}
+
+// Para um arquivo já escolhido por quem chama: não confere pasta.
+export function transmitirArquivo(req: http.IncomingMessage, res: http.ServerResponse, arquivo: string): void {
+  try {
+    enviarConteudo(req, res, arquivo);
+  } catch (erro) {
+    console.error('[Cabine] Erro ao ler arquivo servido:', erro instanceof Error ? erro.message : erro);
+    encerrarComErroDeLeitura(res);
+  }
 }
 
 // Serve arquivos estáticos restritos a projetos/, output/, assets/ e às fontes do repositório, com HTTP 206 Range.

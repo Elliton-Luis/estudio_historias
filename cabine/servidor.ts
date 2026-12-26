@@ -25,7 +25,6 @@ import {
 } from '../engine/midia/imagens.ts';
 import { localizarProjeto } from '../engine/ciclo/id_projeto.ts';
 import { ErroFinalDesatualizado, verificarFinalAtualizado } from '../engine/ciclo/assinatura_final.ts';
-import { listarPerfis } from '../engine/perfis_loader.ts';
 import { listarAdaptadoresTexto } from '../engine/roteiro/provedores_texto.ts';
 import { exigirNomeDeArquivo, gravarEmInput } from '../engine/ciclo/envio_para_input.ts';
 import { assinarArquivosDoProjeto } from './arquivos_do_pulso.ts';
@@ -34,6 +33,7 @@ import { carregarConfigCabine, salvarConfigCabine } from './config.ts';
 import { lerCorpoBuffer, lerJson, responderJson } from './pedido_e_resposta.ts';
 import { portaEstaOcupada } from './porta.ts';
 import { verificarOrigemLocal } from './protecao.ts';
+import { atenderRotaDeModelos, listarPerfisComExemplo } from './rotas_modelos.ts';
 import { atenderRotaDaPagina } from './rotas_pagina.ts';
 import { atenderRotaDeRecados } from './rotas_recados.ts';
 import {
@@ -71,6 +71,7 @@ export function criarServidorCabine(): http.Server {
       const metodo = req.method ?? 'GET';
 
       if (atenderRotaDaPagina(req, res, rota)) return;
+      if (atenderRotaDeModelos(req, res, rota)) return;
       if (await atenderRotaDeRecados(req, res, rota)) return;
 
       if (metodo === 'GET' && rota.startsWith('/f/')) {
@@ -94,7 +95,7 @@ export function criarServidorCabine(): http.Server {
       if (metodo === 'GET' && rota === '/api/estado') {
         const { projetos, invalidos } = separarProjetos();
         responderJson(res, 200, {
-          perfis: listarPerfis(),
+          perfis: listarPerfisComExemplo(),
           input: inspecionarInput(),
           projetos,
           projetos_invalidos: invalidos,

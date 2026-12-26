@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { RAIZ } from '../engine/caminhos.ts';
+import { RAIZ, RAIZ_DADOS } from '../engine/caminhos.ts';
 import {
   executarLimpezaFabrica,
   TOKEN_CONFIRMACAO_LIMPEZA,
@@ -22,6 +22,7 @@ import { extrairTextoLocucaoElevenLabs, interpretarRoteiro } from '../engine/rot
 import { listarSonsDisponiveis, validarRoteiroContraPerfil } from '../engine/roteiro/validar.ts';
 import { listarCenasDoPerfil, listarTodasCenas } from '../perfis/catalogo_cenas.ts';
 import { avisarInvalidos, rodarComandoRecados } from './cli_recados.ts';
+import { gerarExemploDoPerfil } from './gerar_exemplo.ts';
 
 function parsearFlags(args: string[]): { pos: string[]; flags: Record<string, string | boolean> } {
   const pos: string[] = [];
@@ -183,7 +184,8 @@ async function main(): Promise<void> {
     });
     console.log(`Projeto criado: ${m.id} (${m.status})`);
     console.log(`Pasta         : ${m.caminhos.pasta_projeto}`);
-    if (m.caminhos.locucao_elevenlabs) {
+    // Só com o tema, o caminho já está no manifesto, mas o arquivo só nasce com o roteiro.
+    if (m.caminhos.locucao_elevenlabs && existsSync(path.join(RAIZ_DADOS, m.caminhos.pasta_projeto, m.caminhos.locucao_elevenlabs))) {
       console.log(`Texto Locução : ${path.join(m.caminhos.pasta_projeto, m.caminhos.locucao_elevenlabs)}`);
     }
     return;
@@ -249,6 +251,12 @@ async function main(): Promise<void> {
     console.log(`Projeto APROVADO : ${m.id}`);
     console.log(`Output final     : ${m.caminhos.output_final_mp4}`);
     console.log(`Intermediários   : removidos (${Boolean(m.intermediarios_limpos)})`);
+    return;
+  }
+
+  if (cmd === 'gerar-exemplo') {
+    if (typeof flags.perfil !== 'string') throw new Error('Uso: npm run -s cli -- gerar-exemplo --perfil=<id>');
+    console.log(`Exemplo gerado : ${await gerarExemploDoPerfil(flags.perfil)}`);
     return;
   }
 
@@ -326,6 +334,7 @@ Comandos:
   npm run cli -- perfis | referencia [cenas|sons]         Catálogo de perfis, cenas 2D e sons
   npm run cli -- criar --perfil=<id> [--tema="..."]       Cria projeto (ingere input/ automaticamente)
   npm run cli -- anexar-audio <id_projeto> [<audio.mp3>]  Anexa áudio externo (ElevenLabs) ao projeto
+  npm run cli -- gerar-exemplo --perfil=<id>              Refaz o vídeo de exemplo do modelo
   npm run cli -- recados [<id_projeto>] [--resolver=<n>]  Lista ou resolve os recados deixados na Cabine
   npm run conferir -- <id_projeto> [--cena=<id>]          Renderiza prévia incremental + avalia qualidade
   npm run produzir -- <id_projeto>                        Renderiza MP4 definitivo 100% + avalia qualidade

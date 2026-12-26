@@ -1,0 +1,9 @@
+titulo: O céu que gira
+perfil: documentario_escuro
+formato: 16:9
+
+== ceu doc_foto_cheia | corte 4.4s | imagem="originais/imagens/ceu_noturno.jpg" legenda="Uma longa exposição revela o giro do céu" fonte="ACERVO CC0" movimento=zoom_in
+
+== volta doc_dado | dissolve 2.4s | valor="24" unidade="h" rotulo="para o céu completar uma volta aparente" contexto="Valor arredondado. Quem gira é a Terra."
+
+== sintese doc_foto_cheia | dissolve 4.2s | imagem="originais/imagens/ceu_estrelado.jpg" legenda="Quem se move somos nós: a Terra gira" fonte="ACERVO CC0" movimento=zoom_out

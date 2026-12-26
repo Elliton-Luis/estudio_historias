@@ -1,0 +1,9 @@
+titulo: Por que o tomate subiu
+perfil: colagem_editorial
+formato: 9:16
+
+== gancho colagem_duelo | corte 4.0s | boletim="BOLETIM DA FEIRA LIVRE" status="HOJE" topo_chapeu="BANCA DE FRUTAS" topo_titulo="MANGA" topo_verbo="CAI" topo_direcao=queda topo_nota="SAFRA CHEIA NA FEIRA" base_chapeu="BANCA DE LEGUMES" base_titulo="TOMATE" base_verbo="SOBE" base_direcao=alta base_valor="+12%" etiqueta="GATILHO: MUITA CHUVA" legenda_tira="Manga cai, tomate sobe" destaque_tira="tomate"
+
+== contexto colagem_jornal | corte 3.2s | chapeu="POR QUE ACONTECEU?" caderno="CADERNO DA FEIRA" edicao="EDIÇÃO EXTRA" selo="AVISO DOS FEIRANTES" destaque="CHUVA" manchete="atrasa a colheita" resumo="Menos caixas chegam à feira e o preço do tomate reage." icone=grafico despacho="DESPACHO: OFERTA MENOR" status_despacho="FEIRA REAGE" carimbo="SAFRA CURTA" legenda_tira="A chuva atrasou a safra" destaque_tira="chuva"
+
+== mecanica colagem_balanca | corte 3.8s | chapeu="A MECÂNICA DO PREÇO" titulo="MENOS OFERTA, MAIS PREÇO" esq_topo="OFERTA" esq_base="CAIXAS ▼" dir_topo="PROCURA" dir_base="FIRME" grafico_chapeu="PREÇO NA BANCA" grafico_titulo="Tomate sobe após a chuva" marco="CHUVA" direcao_curva=alta selo_valor="+12%" legenda_tira="Menos caixas, preço maior" destaque_tira="preço"

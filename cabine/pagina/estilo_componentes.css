@@ -50,18 +50,26 @@ dd { margin: 0; }
 .soltar { border: 1px dashed var(--suave); border-radius: 10px; padding: 12px; margin-top: 10px; }
 .soltar p { font-size: 0.875rem; margin-top: 0; }
 
-/* Moldura quadrada: vídeos 9:16 e 16:9 ficam com nomes e botões alinhados. */
-.boas-vindas .modelos, dialog .modelos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 44%), 1fr)); gap: 24px 16px; margin-top: 12px; }
+/* Cada moldura tem a proporção do vídeo; nomes e botões ficam alinhados em cada linha. */
+.boas-vindas .modelos, dialog .modelos { display: grid; grid-template-columns: 81fr 256fr; grid-auto-flow: dense; gap: 24px 16px; margin-top: 12px; }
+/* Colunas na razão das larguras de 9:16 e 16:9: os dois vídeos de cada linha têm a mesma altura. */
+.modelos .vertical { grid-column: 1; }
+.modelos .horizontal { grid-column: 2; }
 .modelos li { display: flex; flex-direction: column; align-items: flex-start; }
 .modelos h3 { flex: 1; color: var(--texto); font-size: 0.95rem; margin: 8px 0; }
-.moldura { display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #000; cursor: pointer; }
-.moldura video { width: 100%; height: 100%; margin: 0; aspect-ratio: auto; object-fit: contain; border-radius: 0; }
+.moldura { display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--linha); cursor: pointer; }
+.vertical .moldura { aspect-ratio: 9 / 16; }
+.moldura video { width: 100%; height: 100%; margin: 0; aspect-ratio: auto; object-fit: cover; border-radius: 0; }
+@media (max-width: 599px) {
+  .boas-vindas .modelos, dialog .modelos { grid-template-columns: 1fr 1fr; }
+  .modelos .vertical { grid-column: auto; }
+  .modelos .horizontal { grid-column: 1 / -1; }
+}
 .tocar { display: none; }
 @media (prefers-reduced-motion: reduce) { .tocar { display: inline-block; } }
-#video-do-modelo { width: 100%; height: 70vh; aspect-ratio: auto; object-fit: contain; }
 
 dialog { width: min(480px, calc(100vw - 24px)); max-height: calc(100vh - 24px); border: 1px solid var(--linha); border-radius: 12px; background: var(--superficie); color: var(--texto); padding: 20px; }
-dialog.larga { width: min(860px, calc(100vw - 24px)); }
+dialog.larga { width: min(960px, calc(100vw - 24px)); }
 dialog::backdrop { background: rgb(0 0 0 / 0.55); }
 dialog .botao:disabled { background: transparent; }
 fieldset { border: 0; padding: 0; margin: 12px 0; }

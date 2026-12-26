@@ -2,6 +2,9 @@ import { porId, trocarTexto, sincronizarLista, criarElemento, copiarTexto } from
 
 const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 const visiveis = new Set();
+const telaEstreita = matchMedia('(max-width: 599px)');
+const ehVertical = (perfil) => perfil.proporcao_padrao === '9:16';
+let perfisMostrados = [];
 const tocar = (video) => video.play().catch(() => {});
 const janelaAberta = () => porId('janela-modelo').open;
 
@@ -16,10 +19,20 @@ const observador = new IntersectionObserver((entradas) => {
 
 const pedidoDoModelo = (perfil) => `Crie um vídeo com o modelo ${perfil.id} (regras em perfis/${perfil.id}/REGRAS.md). O tema é: `;
 
+// O foco por teclado segue a ordem do documento: ela precisa ser a das linhas da grade.
+function ordenarComoSeVe(perfis) {
+  const verticais = perfis.filter(ehVertical);
+  const horizontais = perfis.filter((perfil) => !ehVertical(perfil));
+  if (telaEstreita.matches) return [...verticais, ...horizontais];
+  const linhas = Math.max(verticais.length, horizontais.length);
+  return Array.from({ length: linhas }, (_, i) => [verticais[i], horizontais[i]]).flat().filter(Boolean);
+}
+
 function ampliar(perfil) {
   visiveis.forEach((video) => video.pause());
   const grande = porId('video-do-modelo');
   trocarTexto(porId('titulo-modelo'), perfil.nome);
+  grande.style.setProperty('--proporcao', ehVertical(perfil) ? '0.5625' : '1.7778');
   grande.src = perfil.video_exemplo;
   porId('janela-modelo').showModal();
   tocar(grande);
@@ -42,7 +55,8 @@ function criarExemplo(perfil) {
 
 function criarModelo(perfil) {
   const usar = () => copiarTexto(pedidoDoModelo(perfil), 'Pedido copiado. Cole no chat do agente e diga o tema.');
-  return criarElemento('li', {}, [
+  // A orientação vem do perfil: o cartão já nasce no tamanho certo, sem pular quando o vídeo carrega.
+  return criarElemento('li', { className: ehVertical(perfil) ? 'vertical' : 'horizontal' }, [
     ...(perfil.video_exemplo ? criarExemplo(perfil) : []),
     criarElemento('h3', { textContent: perfil.nome }),
     criarElemento('button', { type: 'button', className: 'botao usar', textContent: 'Usar este modelo', 'aria-label': `Usar este modelo: ${perfil.nome}`, aoClicar: usar }),
@@ -50,12 +64,18 @@ function criarModelo(perfil) {
 }
 
 export function mostrarModelos(perfis) {
+  perfisMostrados = perfis;
+  const ordenados = ordenarComoSeVe(perfis);
+  // Mover o cartão no documento tira o foco dele.
+  const focado = document.activeElement;
   for (const lista of document.querySelectorAll('.modelos')) {
-    sincronizarLista(porId(lista.id), perfis, (p) => `${p.id}/${p.video_exemplo}`, criarModelo);
+    sincronizarLista(porId(lista.id), ordenados, (p) => `${p.id}/${p.video_exemplo}`, criarModelo);
   }
+  if (focado !== document.activeElement && focado.isConnected) focado.focus({ preventScroll: true });
 }
 
 export function ligarModelos() {
+  telaEstreita.addEventListener('change', () => mostrarModelos(perfisMostrados));
   porId('janela-modelo').addEventListener('close', () => {
     const grande = porId('video-do-modelo');
     grande.removeAttribute('src');

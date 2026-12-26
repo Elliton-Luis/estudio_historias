@@ -1,0 +1,9 @@
+titulo: Energia no telhado
+perfil: minimalista_dados
+formato: 9:16
+
+== indicador doc_dado | corte 2.6s | valor="+38%" rotulo="mais telhados com painéis solares" contexto="Cidade fictícia. Dados ilustrativos."
+
+== fatores doc_topicos | deslizar_cima 3.4s | titulo="O que puxou a alta" itens="Painéis mais baratos;Instalação mais rápida;Conta mais previsível"
+
+== telhado doc_foto_texto | deslizar_cima 5.0s | imagem="originais/imagens/paineis_solares.jpg" fonte="EXEMPLO ILUSTRATIVO" titulo="Energia no telhado" texto="Cada casa gera parte do que consome e alivia a rede nas horas de sol."
