@@ -1,6 +1,6 @@
 // Itens que ficam dentro do repositório: o preparo instala o que falta, exceto com --verificar.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { ambienteDoPython, localizarPython } from '../../engine/ambiente/python.ts';
 import { escolherCodificador, escolherGl } from '../../engine/ambiente/video.ts';

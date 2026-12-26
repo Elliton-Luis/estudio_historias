@@ -9,6 +9,7 @@ import type {
   TimelineProjeto,
 } from '../contratos.ts';
 import { validarRoteiroContraPerfil } from '../roteiro/validar.ts';
+import { listarAvisosDeQualidade } from './avisos_de_qualidade.ts';
 
 function medirVideoFfprobe(caminhoMp4: string): {
   largura: number;
@@ -158,6 +159,7 @@ export function avaliarQualidadeProjeto(opts: {
   timeline: TimelineProjeto;
   perfil: PerfilVideo;
   modoVoz: ModoVozProjeto;
+  cenasSemImagem?: string[];
   salvarEmJson?: string;
 }): RelatorioQualidade {
   const { caminhoVideoMp4, caminhoAudioWav, alvo, escalaEsperada, roteiro, timeline, perfil, modoVoz } = opts;
@@ -281,6 +283,8 @@ export function avaliarQualidadeProjeto(opts: {
       limite_esperado: `>= ${q.margem_min_fala_fundo_db} dB`,
     });
   }
+
+  itens.push(...listarAvisosDeQualidade(timeline, { ...aud, brilho_medio_yavg: brilho }, opts.cenasSemImagem ?? []));
 
   const temFalha = itens.some((i) => i.status === 'falha');
   const relatorio: RelatorioQualidade = {

@@ -154,6 +154,7 @@ export function montarTimelineProjeto(
       grao_1080p: perfil.grao_1080p,
       vinheta: perfil.vinheta,
       audio_unico: audio.arquivoAbsoluto,
+      metodo_alinhamento: audio.metodo,
       ...(roteiro.musica ? { musica: roteiro.musica } : {}),
       cenas: cenasTl,
       falas: falasTl,

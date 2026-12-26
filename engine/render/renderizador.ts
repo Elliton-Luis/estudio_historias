@@ -396,12 +396,16 @@ export async function renderizarProjeto2D(opcoes: OpcoesRenderProjeto): Promise<
     }
   }
 
+  // Na prévia de uma cena, áudio e legendas cobrem só o trecho dela.
+  const cenaUnica = somenteCenaId ? cenasAlvo[0] : undefined;
+  const timelineLegendas = cenaUnica ? recortarFalasNaCena(timeline, cenaUnica) : timeline;
+
   // Gera legendas .ass se o perfil usar legenda editorial limpa e houver falas
   let caminhoAss: string | null = null;
-  if (timeline.legendas && timeline.legenda.modo === 'editorial_limpa' && timeline.falas.length > 0) {
+  if (timeline.legendas && timeline.legenda.modo === 'editorial_limpa' && timelineLegendas.falas.length > 0) {
     caminhoAss = path.join(pastaIntermediarios, 'legendas.ass');
     gerarLegendasAss(
-      timeline,
+      timelineLegendas,
       caminhoAss,
       Math.round(timeline.formato.largura * (modo === 'final' ? 1 : escala)),
       Math.round(timeline.formato.altura * (modo === 'final' ? 1 : escala)),
@@ -417,6 +421,14 @@ export async function renderizarProjeto2D(opcoes: OpcoesRenderProjeto): Promise<
   comporMp4FinalOuPrevia({
     clipes: planos.map((p) => p.clipe),
     audioWav: audioFinalWav,
+    ...(cenaUnica
+      ? {
+          trechoAudio: {
+            inicio_s: cenaUnica.inicio / timeline.formato.fps,
+            duracao_s: cenaUnica.duracao / timeline.formato.fps,
+          },
+        }
+      : {}),
     legendasAss: caminhoAss,
     saidaMp4,
     pastaIntermediarios,
@@ -427,10 +439,12 @@ export async function renderizarProjeto2D(opcoes: OpcoesRenderProjeto): Promise<
   });
 
   const folhaContatoAbs = path.join(pastaIntermediarios, 'conferir.jpg');
-  montarFolhaContatoDeMiniaturas(
-    planos.map((p) => p.miniaturaAbs),
-    folhaContatoAbs,
-  );
+  if (!cenaUnica) {
+    montarFolhaContatoDeMiniaturas(
+      planos.map((p) => p.miniaturaAbs),
+      folhaContatoAbs,
+    );
+  }
 
   const segmentosFinais = montarListaSegmentos();
   aoProgresso?.({
@@ -447,9 +461,18 @@ export async function renderizarProjeto2D(opcoes: OpcoesRenderProjeto): Promise<
   };
 }
 
+function recortarFalasNaCena(timeline: TimelineProjeto, cena: CenaTimeline): TimelineProjeto {
+  const fim = cena.inicio + cena.duracao;
+  const falas = timeline.falas
+    .filter((f) => f.inicio < fim && f.inicio + f.duracao > cena.inicio)
+    .map((f) => ({ ...f, inicio: f.inicio - cena.inicio }));
+  return { ...timeline, falas };
+}
+
 export function comporMp4FinalOuPrevia(opts: {
   clipes: string[];
   audioWav: string;
+  trechoAudio?: { inicio_s: number; duracao_s: number };
   legendasAss: string | null;
   saidaMp4: string;
   pastaIntermediarios: string;
@@ -483,6 +506,9 @@ export function comporMp4FinalOuPrevia(opts: {
     '0',
     '-i',
     path.resolve(arqLista),
+    ...(opts.trechoAudio
+      ? ['-ss', opts.trechoAudio.inicio_s.toFixed(3), '-t', opts.trechoAudio.duracao_s.toFixed(3)]
+      : []),
     '-i',
     path.resolve(opts.audioWav),
     '-map',

@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import {
   copyFileSync,
   existsSync,
@@ -11,9 +10,6 @@ import {
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
-import { prepararAudioVoz, resolverArquivoSom } from '../audio/adaptadores_voz.ts';
-import { mixarAudioProjeto } from '../audio/mixagem.ts';
-import { montarTimelineProjeto } from '../audio/timeline.ts';
 import { DIR_INPUT, DIR_OUTPUT, DIR_PROJETOS, RAIZ_DADOS } from '../caminhos.ts';
 import type {
   EstadoEtapa,
@@ -21,12 +17,10 @@ import type {
   ManifestoProjeto,
   ModoVozProjeto,
   ProporcaoTela,
-  TimelineProjeto,
 } from '../contratos.ts';
 import { promoverAssetParaAcervo } from '../midia/acervo.ts';
-import { buscarImagens, materializarImagemNoProjeto } from '../midia/imagens.ts';
+import { resolverImagensDasCenas } from '../midia/imagens_das_cenas.ts';
 import { carregarPerfil } from '../perfis_loader.ts';
-import { avaliarQualidadeProjeto } from '../render/qualidade.ts';
 import { renderizarProjeto2D } from '../render/renderizador.ts';
 import {
   gerarRoteiroValidado,
@@ -36,6 +30,19 @@ import {
 import { extrairTextoLocucaoElevenLabs, interpretarRoteiro } from '../roteiro/parser.ts';
 import { obterAdaptadorTexto } from '../roteiro/provedores_texto.ts';
 import { validarRoteiroContraPerfil } from '../roteiro/validar.ts';
+import { calcularAssinaturaFinal, existeVideoFinal, verificarFinalAtualizado } from './assinatura_final.ts';
+import { gerarPreviaDeCena } from './previa_de_cena.ts';
+import { precisaReavaliarFinal, reavaliarVideoFinal, registrarQualidade } from './qualidade_do_projeto.ts';
+import {
+  calcularHashAudio,
+  faltaAudioExterno,
+  hashTexto,
+  lerRoteiroDoProjeto,
+  lerTimelineEmCache,
+  mixarTimelineDoProjeto,
+  montarTimelineDoProjeto,
+  salvarTimelineEmCache,
+} from './timeline_do_projeto.ts';
 
 const EXTS_AUDIO = new Set(['.mp3', '.wav', '.m4a', '.ogg', '.flac', '.aac']);
 const EXTS_IMAGEM = new Set(['.jpg', '.jpeg', '.png', '.webp']);
@@ -437,8 +444,6 @@ export async function criarProjeto(opcoes: OpcoesCriarProjeto): Promise<Manifest
   return manifesto;
 }
 
-const hashTexto = (s: string): string => createHash('sha1').update(s).digest('hex').slice(0, 12);
-
 // Atualiza o roteiro.txt do projeto preservando o cache dos segmentos de cenas inalteradas.
 export function atualizarRoteiroProjeto(
   idProjeto: string,
@@ -564,7 +569,15 @@ export async function avancarOuRetomarProjeto(
   opcoes: { ateEtapa?: 'previa' | 'final'; forcar?: boolean; somenteCenaId?: string } = {},
 ): Promise<ManifestoProjeto> {
   const ateEtapa = opcoes.ateEtapa ?? 'previa';
+  if (opcoes.somenteCenaId && ateEtapa === 'final') {
+    throw new Error('A prévia de uma cena não vale para o vídeo final.');
+  }
   const manifesto = carregarManifestoPorId(idProjeto);
+  if (opcoes.somenteCenaId) {
+    await gerarPreviaDeCena(manifesto, opcoes.somenteCenaId);
+    salvarManifesto(manifesto);
+    return manifesto;
+  }
   const perfil = carregarPerfil(manifesto.perfil);
   const pastaAbs = path.join(RAIZ_DADOS, manifesto.caminhos.pasta_projeto);
   const pastaInterm = path.join(pastaAbs, 'intermediarios');
@@ -578,15 +591,7 @@ export async function avancarOuRetomarProjeto(
   }
 
   try {
-    const textoRoteiro = readFileSync(arqRoteiro, 'utf-8');
-    const roteiro = interpretarRoteiro(textoRoteiro, {
-      perfilPadrao: perfil.id,
-      proporcaoForcada: manifesto.proporcao,
-    });
-    const val = validarRoteiroContraPerfil(roteiro, perfil, manifesto.modo_voz);
-    if (!val.valido) {
-      throw new Error(`Validação do roteiro falhou:\n${val.erros.join('\n')}`);
-    }
+    const { textoRoteiro, roteiro } = lerRoteiroDoProjeto(manifesto, perfil, pastaAbs);
 
     manifesto.titulo = roteiro.titulo;
     manifesto.etapas.roteiro = {
@@ -597,7 +602,7 @@ export async function avancarOuRetomarProjeto(
       detalhe: `Roteiro válido (${roteiro.cenas.length} cenas).`,
     };
 
-    if (manifesto.modo_voz === 'externo' && !manifesto.caminhos.audio_original && !roteiro.audio_externo) {
+    if (faltaAudioExterno(manifesto, roteiro)) {
       manifesto.status = 'aguardando_audio';
       manifesto.etapas.audio = {
         status: 'pausado',
@@ -613,93 +618,29 @@ export async function avancarOuRetomarProjeto(
     salvarManifesto(manifesto);
 
     // ---------- ETAPA MIDIA (resolve imagens locais / acervo / busca sem chave) ----------
-    const hashMidiaIn = hashTexto(
-      JSON.stringify(roteiro.cenas.map((c) => [c.id, c.params.imagem, c.busca_imagem, manifesto.assets.length])),
-    );
-    if (opcoes.forcar || manifesto.etapas.midia.status !== 'concluido' || manifesto.etapas.midia.hash_entrada !== hashMidiaIn) {
-      manifesto.etapas.midia = {
-        status: 'rodando',
-        progresso_pct: 20,
-        iniciado_em: new Date().toISOString(),
-        detalhe: 'Verificando imagens das cenas e acervo local...',
-      };
-      salvarManifesto(manifesto);
-
-      const fotosOriginais = manifesto.assets.filter((a) => a.tipo === 'imagem');
-      let idxFotoAvulsa = 0;
-
-      for (const cena of roteiro.cenas) {
-        const imgAtual = typeof cena.params.imagem === 'string' ? cena.params.imagem.trim() : '';
-        if (imgAtual) continue;
-
-        if (cena.busca_imagem) {
-          const resultados = await buscarImagens(cena.busca_imagem, 1);
-          if (resultados.length > 0) {
-            try {
-              const caminhoMat = await materializarImagemNoProjeto(resultados[0], pastaAbs, cena.id);
-              cena.params.imagem = caminhoMat;
-              if (!caminhoMat.startsWith('assets/') && !manifesto.assets.some((a) => a.caminho_no_projeto === caminhoMat)) {
-                manifesto.assets.push({
-                  id: `img_${cena.id}`,
-                  tipo: 'imagem',
-                  caminho_no_projeto: caminhoMat,
-                  origem: `${resultados[0].provedor}:${resultados[0].titulo}`,
-                  licenca: resultados[0].licenca,
-                  tags: cena.busca_imagem.toLowerCase().split(/\s+/).filter(Boolean),
-                  reutilizavel: true,
-                });
-              }
-              continue;
-            } catch {
-              // Segue com placeholder limpo se sem internet
-            }
-          }
-        }
-
-        // Se o usuario soltou fotos em input/ e a cena e de foto sem imagem atribuida, vincula na ordem
-        if ((cena.tipo === 'doc_foto_cheia' || cena.tipo === 'doc_foto_texto') && idxFotoAvulsa < fotosOriginais.length) {
-          cena.params.imagem = fotosOriginais[idxFotoAvulsa++].caminho_no_projeto;
-        }
-      }
-
-      manifesto.etapas.midia = {
-        status: 'concluido',
-        progresso_pct: 100,
-        hash_entrada: hashMidiaIn,
-        concluido_em: new Date().toISOString(),
-        detalhe: `Mídia verificada (${manifesto.assets.filter((a) => a.tipo === 'imagem').length} imagem(ns) vinculada(s)).`,
-      };
-      salvarManifesto(manifesto);
-    }
+    manifesto.etapas.midia = {
+      status: 'rodando',
+      progresso_pct: 20,
+      iniciado_em: new Date().toISOString(),
+      detalhe: 'Verificando imagens das cenas e acervo local...',
+    };
+    salvarManifesto(manifesto);
+    const cenasSemImagem = await resolverImagensDasCenas(roteiro, manifesto, pastaAbs);
+    manifesto.etapas.midia = {
+      status: 'concluido',
+      progresso_pct: 100,
+      concluido_em: new Date().toISOString(),
+      detalhe: `Mídia verificada (${manifesto.assets.filter((a) => a.tipo === 'imagem').length} imagem(ns) no projeto).`,
+    };
+    salvarManifesto(manifesto);
+    // Calculada antes do render: uma mudança durante o render deixa o vídeo final como antigo.
+    const assinaturaFinal = ateEtapa === 'final' ? calcularAssinaturaFinal(manifesto) : '';
 
     // ---------- ETAPA AUDIO (sincronia ElevenLabs ou TTS + foley do perfil + mixagem 48 kHz) ----------
-    const audioOrigAbs = manifesto.caminhos.audio_original
-      ? path.join(pastaAbs, manifesto.caminhos.audio_original)
-      : roteiro.audio_externo
-        ? path.join(pastaAbs, roteiro.audio_externo)
-        : undefined;
-    const sigAudioOrig =
-      audioOrigAbs && existsSync(audioOrigAbs)
-        ? `${statSync(audioOrigAbs).size}:${Math.round(statSync(audioOrigAbs).mtimeMs)}`
-        : 'sem_arq';
-    const hashAudioIn = hashTexto(`${textoRoteiro}|${manifesto.modo_voz}|${sigAudioOrig}|${perfil.id}`);
+    const hashAudioIn = calcularHashAudio(textoRoteiro, roteiro, manifesto, perfil, pastaAbs);
     const audioFinalAbs = path.join(pastaAbs, 'audio_final.wav');
-    const arqTimelineCache = path.join(pastaInterm, 'timeline.json');
-
-    let timeline: TimelineProjeto;
-    if (
-      !opcoes.forcar &&
-      manifesto.etapas.audio.status === 'concluido' &&
-      manifesto.etapas.audio.hash_entrada === hashAudioIn &&
-      existsSync(audioFinalAbs) &&
-      existsSync(arqTimelineCache)
-    ) {
-      timeline = JSON.parse(readFileSync(arqTimelineCache, 'utf-8')) as TimelineProjeto;
-      // Atualiza params de cenas (caso midia tenha preenchido imagem)
-      timeline.cenas.forEach((ct, idx) => {
-        if (roteiro.cenas[idx]) ct.params = roteiro.cenas[idx].params;
-      });
-    } else {
+    let timeline = opcoes.forcar ? null : lerTimelineEmCache(manifesto, hashAudioIn, roteiro, pastaAbs);
+    if (!timeline) {
       manifesto.etapas.audio = {
         status: 'rodando',
         progresso_pct: 25,
@@ -713,35 +654,14 @@ export async function avancarOuRetomarProjeto(
       };
       salvarManifesto(manifesto);
 
-      const resVoz = prepararAudioVoz(
-        roteiro,
-        manifesto.modo_voz,
-        pastaAbs,
-        pastaInterm,
-        audioOrigAbs,
-      );
-      timeline = montarTimelineProjeto(roteiro, perfil, resVoz, (som) =>
-        resolverArquivoSom(som, pastaAbs),
-      );
-      writeFileSync(arqTimelineCache, JSON.stringify(timeline, null, 2), 'utf-8');
+      timeline = montarTimelineDoProjeto(manifesto, roteiro, perfil, pastaAbs);
+      salvarTimelineEmCache(timeline, pastaAbs);
 
       manifesto.etapas.audio.progresso_pct = 70;
       manifesto.etapas.audio.detalhe = 'Mixando master 48 kHz (voz + foley + sidechain)...';
       salvarManifesto(manifesto);
 
-      const musicaAbs = roteiro.musica
-        ? existsSync(path.join(pastaAbs, roteiro.musica.arquivo))
-          ? path.join(pastaAbs, roteiro.musica.arquivo)
-          : path.join(RAIZ_DADOS, roteiro.musica.arquivo)
-        : undefined;
-
-      mixarAudioProjeto(
-        timeline,
-        pastaInterm,
-        audioFinalAbs,
-        musicaAbs,
-        perfil.qualidade.lufs_alvo_com_voz,
-      );
+      mixarTimelineDoProjeto(timeline, roteiro, perfil, pastaAbs, audioFinalAbs);
 
       manifesto.caminhos.audio_final = 'audio_final.wav';
       manifesto.etapas.audio = {
@@ -776,7 +696,6 @@ export async function avancarOuRetomarProjeto(
         audioFinalWav: audioFinalAbs,
         saidaMp4: previaAbs,
         modo: 'previa',
-        somenteCenaId: opcoes.somenteCenaId,
         aoProgresso: ({ progresso_pct, detalhe, segmentos }) => {
           manifesto.etapas.previa.progresso_pct = progresso_pct;
           manifesto.etapas.previa.detalhe = detalhe;
@@ -836,7 +755,7 @@ export async function avancarOuRetomarProjeto(
       manifesto.etapas.final = {
         status: 'concluido',
         progresso_pct: 100,
-        hash_entrada: hashRenderIn,
+        hash_entrada: assinaturaFinal,
         concluido_em: new Date().toISOString(),
         detalhe: `MP4 definitivo 100% gerado em ${manifesto.caminhos.output_final_mp4}.`,
       };
@@ -852,29 +771,15 @@ export async function avancarOuRetomarProjeto(
     };
     salvarManifesto(manifesto);
 
-    const arqQualidade = path.join(pastaAbs, 'qualidade.json');
-    const relQualidade = avaliarQualidadeProjeto({
+    registrarQualidade(manifesto, {
       caminhoVideoMp4: caminhoVideoAvaliado,
-      caminhoAudioWav: audioFinalAbs,
       alvo: ateEtapa,
       escalaEsperada: escalaAvaliada,
       roteiro,
       timeline,
       perfil,
-      modoVoz: manifesto.modo_voz,
-      salvarEmJson: arqQualidade,
+      cenasSemImagem,
     });
-
-    manifesto.qualidade = relQualidade;
-    manifesto.caminhos.qualidade_json = 'qualidade.json';
-    manifesto.etapas.qualidade = {
-      status: relQualidade.aprovavel ? 'concluido' : 'erro',
-      progresso_pct: 100,
-      concluido_em: new Date().toISOString(),
-      detalhe: relQualidade.aprovavel
-        ? `Aprovável (${relQualidade.itens.filter((i) => i.status === 'ok').length} verificações OK). Aguardando aprovação final.`
-        : 'Foram encontradas falhas nos critérios de qualidade. Revise antes de aprovar.',
-    };
     manifesto.status = 'em_revisao';
     salvarManifesto(manifesto);
     return manifesto;
@@ -903,12 +808,20 @@ export async function aprovarProjeto(
   let manifesto = carregarManifestoPorId(idProjeto);
   const pastaAbs = path.join(RAIZ_DADOS, manifesto.caminhos.pasta_projeto);
 
-  // Garante que a renderizacao definitiva 100% (escala 1.0) foi executada antes de aprovar
-  const outputAbs = manifesto.caminhos.output_final_mp4
-    ? path.join(RAIZ_DADOS, manifesto.caminhos.output_final_mp4)
-    : '';
-  if (!outputAbs || !existsSync(outputAbs) || manifesto.etapas.final.status !== 'concluido') {
+  // Só aprova um MP4 final feito com as entradas atuais; sem MP4 final, gera um antes.
+  if (!existeVideoFinal(manifesto)) {
     manifesto = await avancarOuRetomarProjeto(idProjeto, { ateEtapa: 'final' });
+    if (!existeVideoFinal(manifesto)) {
+      throw new Error(
+        'O projeto ainda não tem vídeo final. Resolva a pendência e gere o vídeo antes de aprovar.',
+      );
+    }
+  } else {
+    verificarFinalAtualizado(manifesto);
+    if (precisaReavaliarFinal(manifesto)) {
+      reavaliarVideoFinal(manifesto);
+      salvarManifesto(manifesto);
+    }
   }
 
   if (!manifesto.qualidade?.aprovavel && !opcoes.forcarAprovacao) {

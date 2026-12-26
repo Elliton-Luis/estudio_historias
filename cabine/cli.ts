@@ -201,6 +201,10 @@ async function main(): Promise<void> {
       somenteCenaId: flags.cena ? String(flags.cena) : undefined,
       forcar: Boolean(flags.forcar),
     });
+    if (flags.cena) {
+      console.log(`Prévia da cena: ${path.join(m.caminhos.pasta_projeto, m.caminhos.previa_cena_mp4 ?? '')}`);
+      return;
+    }
     console.log(`Prévia pronta : ${path.join(m.caminhos.pasta_projeto, m.caminhos.previa_mp4 ?? '')}`);
     if (m.caminhos.folha_contato) {
       console.log(`Folha contato : ${path.join(m.caminhos.pasta_projeto, m.caminhos.folha_contato)}`);

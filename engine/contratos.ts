@@ -185,6 +185,7 @@ export type TimelineProjeto = {
   legendas: boolean;
   grao_1080p: number;
   vinheta: number;
+  metodo_alinhamento?: string;
   audio_unico?: string; // quando sincronizado com 1 audio externo inteiro (ElevenLabs)
   musica?: { arquivo: string; volume: number };
   cenas: CenaTimeline[];
@@ -262,7 +263,10 @@ export type AssetProjeto = {
   tags?: string[];
   reutilizavel: boolean;
   promovido_em_assets?: string;
+  automatica?: true; // veio de busca automática: não conta como foto avulsa
 };
+
+export type ImagemDaCena = { caminho: string; busca?: string };
 
 export type QuadroSegmentoPreview = {
   cena_id: string;
@@ -291,6 +295,7 @@ export type ManifestoProjeto = {
   etapas: Record<EtapaId, EstadoEtapa>;
   segmentos: QuadroSegmentoPreview[];
   assets: AssetProjeto[];
+  imagens_por_cena?: Record<string, ImagemDaCena>;
   caminhos: {
     pasta_projeto: string;
     roteiro: string;
@@ -298,6 +303,7 @@ export type ManifestoProjeto = {
     audio_original?: string;
     audio_final?: string;
     previa_mp4?: string;
+    previa_cena_mp4?: string;
     folha_contato?: string;
     qualidade_json?: string;
     output_final_mp4?: string;
