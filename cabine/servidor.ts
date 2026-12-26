@@ -1,7 +1,8 @@
-import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { DIR_ASSETS, DIR_INPUT, DIR_OUTPUT, DIR_PROJETOS, RAIZ } from '../engine/caminhos.ts';
+import { fileURLToPath } from 'node:url';
+import { DIR_ASSETS, DIR_FONTES, DIR_INPUT, DIR_OUTPUT, DIR_PROJETOS, RAIZ, RAIZ_DADOS } from '../engine/caminhos.ts';
 import { executarLimpezaFabrica } from '../engine/ciclo/limpeza_fabrica.ts';
 import {
   anexarAudioAoProjeto,
@@ -73,11 +74,12 @@ async function lerJson<T>(req: http.IncomingMessage): Promise<T> {
   return JSON.parse(buf.toString('utf-8')) as T;
 }
 
-// Serve arquivos estaticos restritos a projetos/, output/ e assets/ com suporte a HTTP 206 Range
+// Serve arquivos estaticos restritos a projetos/, output/, assets/ e as fontes do repositorio, com suporte a HTTP 206 Range
 function servirArquivoSeguro(req: http.IncomingMessage, res: http.ServerResponse, relUrl: string): void {
   const decodificado = decodeURIComponent(relUrl).replace(/^\/+/, '');
-  const abs = path.resolve(RAIZ, decodificado);
-  const pastasPermitidas = [DIR_PROJETOS, DIR_OUTPUT, DIR_ASSETS].map((d) => path.resolve(d) + path.sep);
+  const base = decodificado.startsWith('assets/fontes/') ? RAIZ : RAIZ_DADOS;
+  const abs = path.resolve(base, decodificado);
+  const pastasPermitidas = [DIR_PROJETOS, DIR_OUTPUT, DIR_ASSETS, DIR_FONTES].map((d) => path.resolve(d) + path.sep);
   if (!pastasPermitidas.some((p) => abs.startsWith(p))) {
     responderJson(res, 403, { erro: 'Acesso fora das pastas de mídia permitidas.' });
     return;
@@ -215,7 +217,7 @@ export function criarServidorCabine(): http.Server {
 
         if (metodo === 'GET' && !acao) {
           const manifesto = carregarManifestoPorId(idProj);
-          const pastaAbs = path.join(RAIZ, manifesto.caminhos.pasta_projeto);
+          const pastaAbs = path.join(RAIZ_DADOS, manifesto.caminhos.pasta_projeto);
           const arqRot = path.join(pastaAbs, manifesto.caminhos.roteiro);
           const arqLoc = manifesto.caminhos.locucao_elevenlabs
             ? path.join(pastaAbs, manifesto.caminhos.locucao_elevenlabs)
@@ -270,7 +272,7 @@ export function criarServidorCabine(): http.Server {
         if (metodo === 'POST' && acao === 'midia') {
           const body = await lerJson<{ item: ResultadoBuscaImagem }>(req);
           const manifesto = carregarManifestoPorId(idProj);
-          const pastaAbs = path.join(RAIZ, manifesto.caminhos.pasta_projeto);
+          const pastaAbs = path.join(RAIZ_DADOS, manifesto.caminhos.pasta_projeto);
           const caminho = await materializarImagemNoProjeto(body.item, pastaAbs, body.item.provedor);
           if (!caminho.startsWith('assets/') && !manifesto.assets.some((a) => a.caminho_no_projeto === caminho)) {
             manifesto.assets.push({
@@ -336,10 +338,21 @@ export function criarServidorCabine(): http.Server {
   });
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const porta = Number(process.env.PORT ?? 3000);
+function iniciadoPelaLinhaDeComando(): boolean {
+  const arquivo = process.argv[1];
+  return Boolean(arquivo) && existsSync(arquivo) && realpathSync(arquivo) === fileURLToPath(import.meta.url);
+}
+
+function subirCabine(porta: number): void {
   const srv = criarServidorCabine();
+  srv.on('error', (erro: NodeJS.ErrnoException) => {
+    if (erro.code !== 'EADDRINUSE') throw erro;
+    console.error(`A porta ${porta} já está em uso. Feche o outro programa ou defina PORT.`);
+    process.exit(1);
+  });
   srv.listen(porta, '127.0.0.1', () => {
     console.log(`Cabine 2D rodando em http://localhost:${porta}`);
   });
 }
+
+if (iniciadoPelaLinhaDeComando()) subirCabine(Number(process.env.PORT ?? 3000));

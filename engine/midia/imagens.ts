@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { RAIZ } from '../caminhos.ts';
+import { RAIZ_DADOS } from '../caminhos.ts';
 import type { AdaptadorImagem, ResultadoBuscaImagem } from '../contratos.ts';
 import { buscarNoAcervoLocal } from './acervo.ts';
 
@@ -237,7 +237,7 @@ export async function materializarImagemNoProjeto(
 ): Promise<string> {
   if (item.url_download.startsWith('local://')) {
     const relRaiz = item.url_download.slice('local://'.length);
-    if (existsSync(path.join(RAIZ, relRaiz))) {
+    if (existsSync(path.join(RAIZ_DADOS, relRaiz))) {
       return relRaiz;
     }
   }

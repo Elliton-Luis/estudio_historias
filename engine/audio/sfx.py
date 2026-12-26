@@ -6,6 +6,7 @@ Arquivos .wav reais colocados em assets/sons/ nunca sao sobrescritos sem --forca
 """
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -13,7 +14,7 @@ import numpy as np
 import soundfile as sf
 
 SR = 44100
-PASTA = Path(__file__).resolve().parents[2] / "assets/sons"
+PASTA = Path(os.environ.get("HS_RAIZ_DADOS") or Path(__file__).resolve().parents[2]).resolve() / "assets/sons"
 
 
 # ---------- utilitarios ----------

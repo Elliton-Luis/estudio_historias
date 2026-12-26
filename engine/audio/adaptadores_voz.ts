@@ -2,7 +2,8 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { DIR_ASSETS, DIR_ENGINE, PYTHON_VENV, PYTHON_VENV_IA } from '../caminhos.ts';
+import { ambienteDoPython, exigirPython } from '../ambiente/python.ts';
+import { DIR_ASSETS, DIR_ENGINE } from '../caminhos.ts';
 import type { ModoVozProjeto, RoteiroParsed } from '../contratos.ts';
 
 export type AlinhamentoCenaUnico = {
@@ -49,8 +50,10 @@ export function resolverArquivoSom(nomeSom: string, pastaProjeto?: string): stri
   const emAssets = path.join(DIR_ASSETS, 'sons', `${nomeSom}.wav`);
   if (existsSync(emAssets)) return emAssets;
 
-  const py = existsSync(PYTHON_VENV) ? PYTHON_VENV : 'python3';
-  const r = spawnSync(py, [path.join(DIR_ENGINE, 'audio/sfx.py'), nomeSom], { encoding: 'utf-8' });
+  const r = spawnSync(exigirPython('principal'), [path.join(DIR_ENGINE, 'audio/sfx.py'), nomeSom], {
+    encoding: 'utf-8',
+    env: ambienteDoPython(),
+  });
   if (r.status !== 0 || !existsSync(emAssets)) {
     throw new Error(`Não foi possível resolver ou sintetizar o som "${nomeSom}": ${r.stderr || ''}`);
   }
@@ -93,15 +96,10 @@ export function prepararAudioVoz(
     if (!existsSync(arqCache)) {
       const arqCenasIn = path.join(pastaIntermediarios, 'cenas_alinhar.json');
       writeFileSync(arqCenasIn, JSON.stringify(payloadCenas, null, 2), 'utf-8');
-      const py = existsSync(PYTHON_VENV_IA)
-        ? PYTHON_VENV_IA
-        : existsSync(PYTHON_VENV)
-          ? PYTHON_VENV
-          : 'python3';
       const r = spawnSync(
-        py,
+        exigirPython('ia'),
         [path.join(DIR_ENGINE, 'audio/alinhar.py'), '--unico', arqAudio, arqCenasIn, arqCache],
-        { encoding: 'utf-8' },
+        { encoding: 'utf-8', env: ambienteDoPython() },
       );
       if (r.status !== 0 || !existsSync(arqCache)) {
         throw new Error(`Falha ao alinhar áudio externo com o roteiro: ${r.stderr || r.stdout}`);
@@ -147,9 +145,9 @@ export function prepararAudioVoz(
     JSON.stringify({ vozes, cenas: roteiro.cenas }, null, 2),
     'utf-8',
   );
-  const py = existsSync(PYTHON_VENV) ? PYTHON_VENV : 'python3';
-  const r = spawnSync(py, [path.join(DIR_ENGINE, 'audio/tts.py'), arqEntradaTts, pastaIntermediarios], {
+  const r = spawnSync(exigirPython('principal'), [path.join(DIR_ENGINE, 'audio/tts.py'), arqEntradaTts, pastaIntermediarios], {
     encoding: 'utf-8',
+    env: ambienteDoPython(),
   });
   if (r.status !== 0) {
     throw new Error(`Falha na síntese TTS (${provedorPadrao}): ${r.stderr || r.stdout}`);

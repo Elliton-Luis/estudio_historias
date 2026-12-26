@@ -14,7 +14,7 @@ import path from 'node:path';
 import { prepararAudioVoz, resolverArquivoSom } from '../audio/adaptadores_voz.ts';
 import { mixarAudioProjeto } from '../audio/mixagem.ts';
 import { montarTimelineProjeto } from '../audio/timeline.ts';
-import { DIR_INPUT, DIR_OUTPUT, DIR_PROJETOS, RAIZ } from '../caminhos.ts';
+import { DIR_INPUT, DIR_OUTPUT, DIR_PROJETOS, RAIZ_DADOS } from '../caminhos.ts';
 import type {
   EstadoEtapa,
   EtapaId,
@@ -105,7 +105,7 @@ function etapasIniciais(): Record<EtapaId, EstadoEtapa> {
 
 export function salvarManifesto(manifesto: ManifestoProjeto): void {
   manifesto.atualizado_em = new Date().toISOString();
-  const pastaAbs = path.join(RAIZ, manifesto.caminhos.pasta_projeto);
+  const pastaAbs = path.join(RAIZ_DADOS, manifesto.caminhos.pasta_projeto);
   mkdirSync(pastaAbs, { recursive: true });
   writeFileSync(
     path.join(pastaAbs, 'manifesto.json'),
@@ -225,7 +225,7 @@ export async function criarProjeto(opcoes: OpcoesCriarProjeto): Promise<Manifest
   const baseTitulo = parsedInicial?.titulo ?? opcoes.tema ?? `Projeto ${perfil.nome}`;
   const slug = slugificar(baseTitulo);
   const { id, pastaAbs } = alocarPastaProjeto(perfil.id, slug);
-  const pastaRel = path.relative(RAIZ, pastaAbs).replace(/\\/g, '/');
+  const pastaRel = path.relative(RAIZ_DADOS, pastaAbs).replace(/\\/g, '/');
 
   const manifesto: ManifestoProjeto = {
     versao: 1,
@@ -459,7 +459,7 @@ export function atualizarRoteiroProjeto(
     throw new Error(`Roteiro inválido para "${perfil.id}":\n${val.erros.join('\n')}`);
   }
 
-  const pastaAbs = path.join(RAIZ, manifesto.caminhos.pasta_projeto);
+  const pastaAbs = path.join(RAIZ_DADOS, manifesto.caminhos.pasta_projeto);
   writeFileSync(path.join(pastaAbs, 'roteiro.txt'), normalizado, 'utf-8');
   writeFileSync(
     path.join(pastaAbs, 'locucao_elevenlabs.txt'),
@@ -498,7 +498,7 @@ export function anexarAudioAoProjeto(
   conteudoBuffer?: Buffer,
 ): ManifestoProjeto {
   const manifesto = carregarManifestoPorId(idProjeto);
-  const pastaAbs = path.join(RAIZ, manifesto.caminhos.pasta_projeto);
+  const pastaAbs = path.join(RAIZ_DADOS, manifesto.caminhos.pasta_projeto);
 
   let destRel: string;
   if (conteudoBuffer && nomeArquivo) {
@@ -566,7 +566,7 @@ export async function avancarOuRetomarProjeto(
   const ateEtapa = opcoes.ateEtapa ?? 'previa';
   const manifesto = carregarManifestoPorId(idProjeto);
   const perfil = carregarPerfil(manifesto.perfil);
-  const pastaAbs = path.join(RAIZ, manifesto.caminhos.pasta_projeto);
+  const pastaAbs = path.join(RAIZ_DADOS, manifesto.caminhos.pasta_projeto);
   const pastaInterm = path.join(pastaAbs, 'intermediarios');
   mkdirSync(pastaInterm, { recursive: true });
 
@@ -732,7 +732,7 @@ export async function avancarOuRetomarProjeto(
       const musicaAbs = roteiro.musica
         ? existsSync(path.join(pastaAbs, roteiro.musica.arquivo))
           ? path.join(pastaAbs, roteiro.musica.arquivo)
-          : path.join(RAIZ, roteiro.musica.arquivo)
+          : path.join(RAIZ_DADOS, roteiro.musica.arquivo)
         : undefined;
 
       mixarAudioProjeto(
@@ -829,7 +829,7 @@ export async function avancarOuRetomarProjeto(
       escalaAvaliada = 1;
       caminhoVideoAvaliado = outputFinalAbs;
       manifesto.segmentos = resFinal.segmentos;
-      manifesto.caminhos.output_final_mp4 = path.relative(RAIZ, outputFinalAbs).replace(/\\/g, '/');
+      manifesto.caminhos.output_final_mp4 = path.relative(RAIZ_DADOS, outputFinalAbs).replace(/\\/g, '/');
       if (existsSync(resFinal.folhaContatoAbs)) {
         manifesto.caminhos.folha_contato = 'intermediarios/conferir.jpg';
       }
@@ -901,11 +901,11 @@ export async function aprovarProjeto(
   opcoes: { idsAssetsReutilizaveis?: string[]; forcarAprovacao?: boolean } = {},
 ): Promise<ManifestoProjeto> {
   let manifesto = carregarManifestoPorId(idProjeto);
-  const pastaAbs = path.join(RAIZ, manifesto.caminhos.pasta_projeto);
+  const pastaAbs = path.join(RAIZ_DADOS, manifesto.caminhos.pasta_projeto);
 
   // Garante que a renderizacao definitiva 100% (escala 1.0) foi executada antes de aprovar
   const outputAbs = manifesto.caminhos.output_final_mp4
-    ? path.join(RAIZ, manifesto.caminhos.output_final_mp4)
+    ? path.join(RAIZ_DADOS, manifesto.caminhos.output_final_mp4)
     : '';
   if (!outputAbs || !existsSync(outputAbs) || manifesto.etapas.final.status !== 'concluido') {
     manifesto = await avancarOuRetomarProjeto(idProjeto, { ateEtapa: 'final' });

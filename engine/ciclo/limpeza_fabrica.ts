@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, rmSync, statSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
+import { ambienteDoPython, localizarPython } from '../ambiente/python.ts';
 import {
   ARQ_CONFIG_CABINE,
   ARQ_INDICE_ASSETS,
@@ -9,7 +10,6 @@ import {
   DIR_INPUT,
   DIR_OUTPUT,
   DIR_PROJETOS,
-  PYTHON_VENV,
 } from '../caminhos.ts';
 import type { EscopoLimpeza } from '../contratos.ts';
 import { listarSonsDisponiveis } from '../roteiro/validar.ts';
@@ -103,8 +103,12 @@ function alvosEscopo(escopo: EscopoLimpeza): string[] {
 }
 
 function listarSonsSinteticosBase(): string[] {
-  const py = existsSync(PYTHON_VENV) ? PYTHON_VENV : 'python3';
-  const r = spawnSync(py, [path.join(DIR_ENGINE, 'audio/sfx.py'), '--listar'], { encoding: 'utf-8' });
+  const py = localizarPython('principal');
+  if (!py) return listarSonsDisponiveis();
+  const r = spawnSync(py, [path.join(DIR_ENGINE, 'audio/sfx.py'), '--listar'], {
+    encoding: 'utf-8',
+    env: ambienteDoPython(),
+  });
   if (r.status !== 0) return listarSonsDisponiveis();
   return r.stdout
     .split(/\r?\n/)

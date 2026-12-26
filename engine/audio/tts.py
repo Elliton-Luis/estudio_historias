@@ -17,7 +17,7 @@ from pathlib import Path
 import soundfile as sf
 
 RAIZ = Path(__file__).resolve().parents[2]
-MOTORES = {"kokoro": ".venv", "magpie": ".venv"}
+MOTORES = ("kokoro", "magpie")
 VERSAO_CACHE = 3
 
 
@@ -38,14 +38,19 @@ def ajustar_velocidade_se_preciso(origem: Path, destino: Path, velocidade: float
     )
 
 
+def python_de_ia() -> Path:
+    for executavel in ("Scripts/python.exe", "bin/python"):
+        python = RAIZ / ".venv_ia" / executavel
+        if python.is_file():
+            return python
+    return Path(sys.executable)
+
+
 def rodar_motor(motor: str, vozes: dict, falas: list[dict], tmp: Path) -> None:
-    python = RAIZ / MOTORES[motor] / "bin/python"
-    if not python.exists():
-        sys.exit(f"motor '{motor}' requer {python}")
     arq_trabalhos = tmp / f"{motor}.json"
     arq_trabalhos.write_text(json.dumps({"vozes": vozes, "falas": falas}, ensure_ascii=False), encoding="utf-8")
     script = RAIZ / "engine/audio/motores" / f"{motor}.py"
-    r = subprocess.run([str(python), str(script), str(arq_trabalhos)])
+    r = subprocess.run([sys.executable, str(script), str(arq_trabalhos)])
     if r.returncode != 0:
         sys.exit(f"motor TTS '{motor}' falhou")
 
@@ -120,8 +125,7 @@ def main() -> None:
         # Alinhamento palavra a palavra dos clipes novos
         faltam = [idf for idf, d in novo.items() if "palavras" not in d]
         if faltam:
-            py_ia = RAIZ / ".venv_ia/bin/python"
-            py_exec = py_ia if py_ia.exists() else Path(sys.executable)
+            py_exec = python_de_ia()
             trabalhos = [
                 {
                     "audio": str(interm / novo[i]["arquivo"]),

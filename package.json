@@ -3,7 +3,9 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18.0" },
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "description": "Engine 2D modular de videos e documentarios: engine agnostica + perfis visuais + cabine web local",
   "scripts": {
     "cabine": "node --env-file-if-exists=.env cabine/servidor.ts",
@@ -16,16 +18,17 @@
     "aprovar": "node --env-file-if-exists=.env cabine/cli.ts aprovar",
     "limpar": "node --env-file-if-exists=.env cabine/cli.ts limpar",
     "studio": "node cabine/studio.ts",
-    "test": "node --test tests/*.test.ts && .venv/bin/python -m unittest discover -s tests -p \"test_*.py\"",
+    "preparar": "node cabine/preparar.ts",
+    "test": "node cabine/testar.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@remotion/bundler": "4.0.455",
-    "@remotion/cli": "4.0.455",
-    "@remotion/renderer": "4.0.455",
+    "@remotion/bundler": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "@remotion/renderer": "4.0.551",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "remotion": "4.0.455"
+    "remotion": "4.0.551"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

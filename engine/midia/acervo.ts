@@ -1,14 +1,14 @@
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { ARQ_INDICE_ASSETS, DIR_ASSETS, RAIZ } from '../caminhos.ts';
+import { ARQ_INDICE_ASSETS, DIR_ASSETS, RAIZ_DADOS } from '../caminhos.ts';
 import type { AssetProjeto } from '../contratos.ts';
 
 export type ItemAcervo = {
   id: string;
   hash_sha1: string;
   tipo: 'imagem' | 'som' | 'musica';
-  caminho_relativo: string; // relativo a RAIZ (ex.: assets/imagens/bolsa_a1b2c3.jpg)
+  caminho_relativo: string; // relativo a RAIZ_DADOS (ex.: assets/imagens/bolsa_a1b2c3.jpg)
   origem: string;
   licenca: string;
   tags: string[];
@@ -62,7 +62,7 @@ export function buscarNoAcervoLocal(
 
   const indice = carregarIndiceAcervo();
   const pontuados = indice.itens
-    .filter((item) => item.tipo === tipo && existsSync(path.join(RAIZ, item.caminho_relativo)))
+    .filter((item) => item.tipo === tipo && existsSync(path.join(RAIZ_DADOS, item.caminho_relativo)))
     .map((item) => {
       const alvo = `${item.id} ${item.tags.join(' ')} ${item.origem} ${item.caminho_relativo}`.toLowerCase();
       const pontos = termos.reduce((acc, t) => (alvo.includes(t) ? acc + 1 : acc), 0);
@@ -88,7 +88,7 @@ export function promoverAssetParaAcervo(
   const indice = carregarIndiceAcervo();
 
   const existente = indice.itens.find(
-    (i) => i.hash_sha1 === hash && existsSync(path.join(RAIZ, i.caminho_relativo)),
+    (i) => i.hash_sha1 === hash && existsSync(path.join(RAIZ_DADOS, i.caminho_relativo)),
   );
   if (existente) {
     if (asset.tags?.length) {
@@ -107,7 +107,7 @@ export function promoverAssetParaAcervo(
   mkdirSync(path.dirname(destinoAbs), { recursive: true });
   copyFileSync(origemAbs, destinoAbs);
 
-  const relRaiz = path.relative(RAIZ, destinoAbs).replace(/\\/g, '/');
+  const relRaiz = path.relative(RAIZ_DADOS, destinoAbs).replace(/\\/g, '/');
   indice.itens.push({
     id: `${subpasta}_${hash}`,
     hash_sha1: hash,
@@ -135,7 +135,7 @@ export function listarMusicasDisponiveis(): { nome: string; caminho_relativo: st
       else if (exts.has(path.extname(d.name).toLowerCase())) {
         res.push({
           nome: d.name,
-          caminho_relativo: path.relative(RAIZ, p).replace(/\\/g, '/'),
+          caminho_relativo: path.relative(RAIZ_DADOS, p).replace(/\\/g, '/'),
         });
       }
     }

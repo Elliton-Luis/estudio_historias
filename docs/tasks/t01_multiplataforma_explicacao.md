@@ -1,0 +1,64 @@
+# T01: explicação
+
+A T01 faz o projeto instalar, testar e renderizar no Windows e no Linux sem configuração manual.
+
+## 1. A Cabine não subia no Windows
+**Antes:** o código comparava `import.meta.url` com `file://` mais o caminho do arquivo. No Windows o endereço tem `file:///C:/...`, a comparação nunca era verdadeira, e o programa terminava sem erro.
+
+**Agora** (`cabine/servidor.ts`):
+```ts
+function iniciadoPelaLinhaDeComando(): boolean {
+  const arquivo = process.argv[1];                      // caminho que o Node recebeu
+  return Boolean(arquivo) && existsSync(arquivo)
+    && realpathSync(arquivo) === fileURLToPath(import.meta.url); // compara caminho com caminho, sem link
+}
+```
+Porta ocupada mostra uma mensagem e sai com código 1.
+
+## 2. O Python tem lugar diferente em cada sistema
+**Antes:** `.venv/bin/python` fixo e, na falta dele, `python3`. No Windows, os dois falham.
+
+**Agora** (`engine/ambiente/python.ts`):
+```ts
+const executavel = plataforma === 'win32' ? ['Scripts', 'python.exe'] : ['bin', 'python']; // layout do venv
+for (const pasta of PASTAS_POR_USO[uso]) { ... }  // 'ia' tenta .venv_ia e depois .venv
+```
+Sem ambiente Python, o erro diz `Rode "npm run preparar"`. Todo processo Python recebe `PYTHONUTF8=1`, para os acentos não quebrarem no Windows.
+
+## 3. A legenda falhava com `C:\`
+**Antes:** o caminho completo ia dentro do filtro `ass=`, que usa `:` e `\` como separadores.
+
+**Agora** (`engine/render/renderizador.ts`):
+```ts
+const pastaDeExecucao = opts.legendasAss ? path.dirname(path.resolve(opts.legendasAss)) : undefined; // o FFmpeg roda na pasta da legenda
+if (opts.legendasAss) filtros.push(`ass=${path.basename(opts.legendasAss)}`);                        // e recebe só o nome do arquivo
+```
+Alternativa descartada: escapar o caminho em dois níveis. É frágil com aspas e acentos.
+
+## 4. GPU e codificador
+`escolherGl` usa a GPU, salvo no Linux sem `/dev/dri/renderD128`. `escolherCodificador` codifica um clipe curto de verdade em cada opção e fica com a primeira que funciona. `HS_GL` e `HS_CODIFICADOR` forçam a escolha. A T03 muda o padrão do vídeo final para `libx264`, por causa do tamanho.
+
+## 5. Os testes mexiam nos projetos reais
+**Antes:** um teste rodava a limpeza de verdade em `projetos/`.
+
+**Agora** (`engine/caminhos.ts`):
+```ts
+export const RAIZ_DADOS = path.resolve(process.env.HS_RAIZ_DADOS || RAIZ); // sem a variável, nada muda
+export const DIR_PROJETOS = path.join(RAIZ_DADOS, 'projetos');             // os testes apontam para uma pasta temporária
+```
+`tests/ambiente_isolado.ts` define a variável e aborta o teste se ela for ignorada.
+
+## 6. Instalação
+`npm run preparar` confere e instala o que falta. `--verificar` só confere. Ele não usa `sudo`, não instala pacote do sistema e não lê o `.env`. O `numpy` foi para `2.4.6`, que aceita Python 3.11. O Remotion foi para `4.0.551`, e `npm audit` mostra 0 vulnerabilidades (eram 12).
+
+## Sobra algo solto? Abre brecha?
+- **Solto:** `export` de `comporMp4FinalOuPrevia` ainda sem uso fora do arquivo.
+- **Brecha:** não. O servidor continua só em `127.0.0.1`. A proteção contra outros sites é a T04.
+
+## Revisão e provas
+- O revisor devolveu uma vez: um teste passava do tempo com a máquina carregada, e faltavam testes para as fontes da Cabine e para `PYTHONUTF8`. Corrigido. A segunda rodada aprovou.
+- **Provado no Windows:** 47 testes de Node, 3 de Python e typecheck.
+- **Provado no Linux** (contêiner `node:22-bookworm`, sem GPU): `npm run preparar`, typecheck, 44 testes de Node e 3 de Python. Os 3 testes de Node criados na revisão entraram depois da cópia usada e ainda não rodaram no Linux.
+- **Sem prova no Linux:** um vídeo completo renderizado e o uso de GPU.
+- **Sem prova:** NVENC, AMF e a CI no GitHub.
+- **Sem teste:** `preparar` rodado duas vezes (conferido à mão) e o retorno para `libx264` (conferido à mão; o teste entra na T03).

@@ -8,12 +8,11 @@ Engine local de vídeos e documentários **100% 2D** (Shorts `9:16` e Longos `16
 
 ## Instalação
 
-Requisitos: **Node.js 22.18+**, **Python 3.12+** e **FFmpeg** no `PATH`.
+Requisitos: **Node.js 22.18+**, **Python 3.11+** e **FFmpeg** no `PATH`.
 
 ```bash
-npm ci
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+npm run preparar                 # instala o que falta no Windows e no Linux
+npm run preparar -- --verificar  # só confere
 ```
 
 *(Opcional — Fallback TTS local Kokoro sem chave)*:
@@ -26,8 +25,13 @@ curl -fL "$base/voices-v1.0.bin" -o assets/modelos_tts/voices-v1.0.bin
 
 *(Opcional — Alinhamento fonético MMS_FA para sincronia fina de áudio externo)*:
 ```bash
+# Linux
 python3 -m venv .venv_ia
-.venv_ia/bin/pip install torch torchaudio -r requirements_ia.txt
+.venv_ia/bin/python -m pip install torch torchaudio -r requirements_ia.txt
+
+# Windows
+py -3 -m venv .venv_ia
+.venv_ia\Scripts\python -m pip install torch torchaudio -r requirements_ia.txt
 ```
 
 ## Uso Rápido — Cabine Web (`localhost`)

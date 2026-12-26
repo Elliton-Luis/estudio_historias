@@ -1,10 +1,11 @@
+import { PASTA_DADOS_TESTE } from './ambiente_isolado.ts';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { test } from 'node:test';
 import { criarServidorCabine } from '../cabine/servidor.ts';
-import { DIR_ASSETS, DIR_INPUT, DIR_PROJETOS, RAIZ } from '../engine/caminhos.ts';
+import { DIR_ASSETS, DIR_INPUT, DIR_OUTPUT, DIR_PROJETOS, RAIZ } from '../engine/caminhos.ts';
 import { executarLimpezaFabrica, TOKEN_CONFIRMACAO_LIMPEZA } from '../engine/ciclo/limpeza_fabrica.ts';
 import {
   anexarAudioAoProjeto,
@@ -57,7 +58,9 @@ narrador: Texto que irá para o ElevenLabs antes da gravação.
     consumirInput: true,
     autoAvancarPrevia: false,
   });
-  pastaCriadaAbs = path.join(RAIZ, manifesto.caminhos.pasta_projeto);
+  pastaCriadaAbs = path.join(PASTA_DADOS_TESTE, manifesto.caminhos.pasta_projeto);
+
+  assert.doesNotMatch(manifesto.caminhos.pasta_projeto, /\\/, 'comp. 16: manifesto grava "/"');
 
   // 1) input/ deve estar imediatamente limpo!
   assert.deepEqual(inspecionarInput(), { roteiros: [], audios: [], imagens: [], outros: [] });
@@ -127,7 +130,8 @@ test('promocao de assets deduplica por SHA-1 e limpeza de fabrica exige confirma
     reutilizavel: true,
   });
   assert.ok(rel1 && rel1.startsWith('assets/imagens/'));
-  promovidoAbs = path.join(RAIZ, rel1);
+  promovidoAbs = path.join(PASTA_DADOS_TESTE, rel1);
+  assert.ok(existsSync(promovidoAbs), 'caminho do acervo resolve pela pasta de dados');
   const rel2 = promoverAssetParaAcervo(dirTmpProj, {
     id: 'img2',
     tipo: 'imagem',
@@ -180,14 +184,60 @@ test('Cabine HTTP local serve UI, API de estado, streaming Range 206 e bloqueia 
   const estado = (await rEstado.json()) as { perfis: { id: string }[] };
   assert.ok(estado.perfis.length >= 4);
 
-  // Streaming HTTP 206 Partial Content de fonte OFL em assets/
-  const rRange = await fetch(`${base}/f/assets/fontes/LICENCA.txt`, {
+  // Streaming HTTP 206 Partial Content de arquivo da pasta de dados
+  writeFileSync(path.join(DIR_ASSETS, 'imagens/amostra_range.txt'), '0123456789abcdefghijklmnopqrstuv');
+  const rRange = await fetch(`${base}/f/assets/imagens/amostra_range.txt`, {
     headers: { Range: 'bytes=0-15' },
   });
   assert.equal(rRange.status, 206);
-  assert.equal((await rRange.arrayBuffer()).byteLength, 16);
+  assert.equal(await rRange.text(), '0123456789abcdef');
 
   // Bloqueio estrito de acesso a arquivos fora de projetos/, output/ e assets/ (ex.: package.json ou .env)
   const rProibido = await fetch(`${base}/f/package.json`);
   assert.equal(rProibido.status, 403);
+});
+
+function retratarDadosDoRepositorio(): string[] {
+  const retrato: string[] = [];
+  const visitar = (alvo: string) => {
+    if (!existsSync(alvo)) return;
+    const st = statSync(alvo);
+    if (!st.isDirectory()) return void retrato.push(`${alvo}|${st.size}|${st.mtimeMs}`);
+    retrato.push(alvo);
+    for (const nome of readdirSync(alvo)) visitar(path.join(alvo, nome));
+  };
+  for (const item of ['input', 'projetos', 'output', 'assets', 'cabine_config.json']) visitar(path.join(RAIZ, item));
+  return retrato.sort();
+}
+
+test('Nunca 1: limpeza confirmada de todos os escopos nao toca nos dados do repositorio', () => {
+  const marcas = [
+    path.join(DIR_INPUT, 'descartar.txt'),
+    path.join(DIR_OUTPUT, 'descartar.mp4'),
+    path.join(DIR_ASSETS, 'imagens/descartar.png'),
+    path.join(PASTA_DADOS_TESTE, 'cabine_config.json'),
+  ];
+  for (const marca of marcas) writeFileSync(marca, '{}');
+  const escopos = ['intermediarios', 'assets_baixados', 'projetos_e_outputs', 'configuracoes'] as const;
+  const simulacao = executarLimpezaFabrica({ escopos: [...escopos], simular: true });
+  const alvos = simulacao.por_escopo.flatMap((e) => e.caminhos_exemplo);
+  assert.deepEqual(alvos.filter((a) => !a.startsWith(PASTA_DADOS_TESTE)), []);
+  const antes = retratarDadosDoRepositorio();
+
+  executarLimpezaFabrica({ escopos: [...escopos], confirmacao: TOKEN_CONFIRMACAO_LIMPEZA });
+
+  assert.deepEqual(marcas.filter((m) => existsSync(m)), []);
+  assert.deepEqual(retratarDadosDoRepositorio(), antes);
+});
+
+test('comp. 1: /f/assets/fontes/ serve o arquivo do repositorio com a pasta de dados em outro lugar', async (t) => {
+  const servidor = criarServidorCabine();
+  await new Promise<void>((resolve) => servidor.listen(0, '127.0.0.1', resolve));
+  t.after(() => servidor.close());
+  const porta = (servidor.address() as AddressInfo).port;
+
+  const r = await fetch(`http://127.0.0.1:${porta}/f/assets/fontes/LICENCA.txt`);
+
+  assert.equal(r.status, 200);
+  assert.equal(await r.text(), readFileSync(path.join(RAIZ, 'assets/fontes/LICENCA.txt'), 'utf-8'));
 });

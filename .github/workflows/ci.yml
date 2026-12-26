@@ -7,8 +7,12 @@ permissions:
 
 jobs:
   testes:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,9 +23,11 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - if: runner.os == 'Windows'
+        run: choco install ffmpeg -y
       - run: npm ci
-      - run: |
-          python -m venv .venv
-          .venv/bin/python -m pip install -r requirements.txt
+      - run: npm run preparar
       - run: npm run typecheck
       - run: npm test

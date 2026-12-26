@@ -17,11 +17,10 @@ import path from 'node:path';
 import { bundle } from '@remotion/bundler';
 import { openBrowser, renderMedia, selectComposition } from '@remotion/renderer';
 import { caminhoRelativoFonteCena } from '../../perfis/catalogo_cenas.ts';
+import { argumentosDoCodificador, escolherCodificador, escolherGl, type Codificador, type Gl } from '../ambiente/video.ts';
 import { gerarLegendasAss } from '../audio/legendas_ass.ts';
-import { DIR_ASSETS, DIR_ENGINE, DIR_PERFIS, RAIZ } from '../caminhos.ts';
+import { DIR_ENGINE, DIR_FONTES, DIR_PERFIS, RAIZ_DADOS } from '../caminhos.ts';
 import type { CenaTimeline, QuadroSegmentoPreview, TimelineProjeto } from '../contratos.ts';
-
-type Gl = 'angle' | 'swangle' | 'egl' | 'swiftshader' | 'vulkan';
 
 export type ProgressoRenderCallback = (info: {
   progresso_pct: number;
@@ -70,13 +69,12 @@ function prepararPublicDirProjeto(
   const pubFontes = path.join(pub, 'fontes');
   mkdirSync(pubFontes, { recursive: true });
 
-  const origemFontes = path.join(DIR_ASSETS, 'fontes');
-  if (existsSync(origemFontes)) {
-    for (const arq of readdirSync(origemFontes)) {
+  if (existsSync(DIR_FONTES)) {
+    for (const arq of readdirSync(DIR_FONTES)) {
       if (!arq.endsWith('.ttf')) continue;
       const destFonte = path.join(pubFontes, arq);
       if (!existsSync(destFonte)) {
-        copyFileSync(path.join(origemFontes, arq), destFonte);
+        copyFileSync(path.join(DIR_FONTES, arq), destFonte);
       }
     }
   }
@@ -85,7 +83,7 @@ function prepararPublicDirProjeto(
     if (!img || /^(https?:|data:|file:)/.test(img) || path.isAbsolute(img) || img.includes('..')) continue;
     const relLimpo = img.replace(/^\/+/, '');
     const candidatoProj = path.join(pastaProjeto, relLimpo);
-    const candidatoRaiz = path.join(RAIZ, relLimpo);
+    const candidatoRaiz = path.join(RAIZ_DADOS, relLimpo);
     const origem = existsSync(candidatoProj)
       ? candidatoProj
       : existsSync(candidatoRaiz)
@@ -118,7 +116,7 @@ export function hashSegmentoCena(
   const img = typeof c.params.imagem === 'string' ? c.params.imagem.trim() : '';
   if (img && !img.includes('..') && !path.isAbsolute(img)) {
     const p1 = path.join(pastaProjeto, img);
-    const p2 = path.join(RAIZ, img);
+    const p2 = path.join(RAIZ_DADOS, img);
     const real = existsSync(p1) ? p1 : existsSync(p2) ? p2 : null;
     if (real) {
       const st = statSync(real);
@@ -260,7 +258,7 @@ export async function renderizarProjeto2D(opcoes: OpcoesRenderProjeto): Promise<
     audioFinalWav,
     saidaMp4,
     modo,
-    gl = 'angle',
+    gl = escolherGl(),
     somenteCenaId,
     aoProgresso,
   } = opcoes;
@@ -297,7 +295,7 @@ export async function renderizarProjeto2D(opcoes: OpcoesRenderProjeto): Promise<
       tipo: p.c.tipo,
       duracao_s: Number((p.c.duracao / timeline.formato.fps).toFixed(2)),
       ...(existsSync(p.miniaturaAbs)
-        ? { miniatura: path.relative(pastaProjeto, p.miniaturaAbs) }
+        ? { miniatura: path.relative(pastaProjeto, p.miniaturaAbs).replace(/\\/g, '/') }
         : {}),
       ...(existsSync(p.clipe) ? { escala_renderizada: escala } : {}),
     }));
@@ -449,7 +447,7 @@ export async function renderizarProjeto2D(opcoes: OpcoesRenderProjeto): Promise<
   };
 }
 
-function comporMp4FinalOuPrevia(opts: {
+export function comporMp4FinalOuPrevia(opts: {
   clipes: string[];
   audioWav: string;
   legendasAss: string | null;
@@ -464,16 +462,16 @@ function comporMp4FinalOuPrevia(opts: {
   const arqLista = path.join(opts.pastaIntermediarios, `lista_${opts.modo}.txt`);
   writeFileSync(
     arqLista,
-    opts.clipes.map((c) => `file '${c.replace(/'/g, "'\\''")}'`).join('\n'),
+    opts.clipes.map((c) => `file '${path.resolve(c).replace(/'/g, "'\\''")}'`).join('\n'),
     'utf-8',
   );
 
   const filtros = [`scale=${opts.larguraAlvo}:${opts.alturaAlvo}:flags=lanczos`, 'format=yuv420p'];
   const forcaGrao = opts.grao > 0 ? Math.max(1, Math.min(30, Math.round(opts.grao * 45))) : 0;
   if (forcaGrao > 0) filtros.push(`noise=c0s=${forcaGrao}:allf=t+u`);
-  if (opts.legendasAss) {
-    filtros.push(`ass=${opts.legendasAss.replace(/[:\\']/g, '\\$&')}`);
-  }
+  // O filtro ass não aceita `C:\` nem aspas no caminho: o FFmpeg roda na pasta do .ass e recebe só o nome.
+  const pastaDeExecucao = opts.legendasAss ? path.dirname(path.resolve(opts.legendasAss)) : undefined;
+  if (opts.legendasAss) filtros.push(`ass=${path.basename(opts.legendasAss)}`);
 
   const entrada = [
     '-v',
@@ -484,22 +482,22 @@ function comporMp4FinalOuPrevia(opts: {
     '-safe',
     '0',
     '-i',
-    arqLista,
+    path.resolve(arqLista),
     '-i',
-    opts.audioWav,
+    path.resolve(opts.audioWav),
     '-map',
     '0:v',
     '-map',
     '1:a',
   ];
   const corArgs = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
-  const saidaArgs = [...corArgs, '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', opts.saidaMp4];
+  const saidaArgs = [...corArgs, '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', path.resolve(opts.saidaMp4)];
 
   if (opts.modo === 'previa') {
     const rPrevia = spawnSync(
       'ffmpeg',
       [...entrada, '-vf', filtros.join(','), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', ...saidaArgs],
-      { encoding: 'utf-8' },
+      { encoding: 'utf-8', cwd: pastaDeExecucao },
     );
     if (rPrevia.status !== 0) {
       throw new Error(`FFmpeg falhou ao compor prévia: ${rPrevia.stderr}`);
@@ -507,53 +505,17 @@ function comporMp4FinalOuPrevia(opts: {
     return;
   }
 
-  let r: { status: number | null; stderr?: string } = { status: 1 };
-  if (process.env.HS_CODIFICADOR !== 'cpu') {
-    r = spawnSync(
+  const codificar = (codificador: Codificador) => {
+    const video = codificador === 'libx264' ? filtros : [...filtros, 'format=nv12'];
+    return spawnSync(
       'ffmpeg',
-      [
-        ...entrada,
-        '-vf',
-        [...filtros, 'format=nv12'].join(','),
-        '-c:v',
-        'h264_qsv',
-        '-b:v',
-        '11M',
-        '-maxrate',
-        '12M',
-        '-bufsize',
-        '24M',
-        ...saidaArgs,
-      ],
-      { encoding: 'utf-8' },
+      [...entrada, '-vf', video.join(','), ...argumentosDoCodificador(codificador, opts.grao), ...saidaArgs],
+      { encoding: 'utf-8', cwd: pastaDeExecucao },
     );
-  }
-  if (r.status !== 0) {
-    const tuneArgs = opts.grao >= 0.1 ? ['-tune', 'grain'] : [];
-    r = spawnSync(
-      'ffmpeg',
-      [
-        ...entrada,
-        '-vf',
-        filtros.join(','),
-        '-c:v',
-        'libx264',
-        '-preset',
-        'slow',
-        '-crf',
-        '16',
-        ...tuneArgs,
-        '-maxrate',
-        '12M',
-        '-bufsize',
-        '24M',
-        '-pix_fmt',
-        'yuv420p',
-        ...saidaArgs,
-      ],
-      { encoding: 'utf-8' },
-    );
-  }
+  };
+  const escolhido = escolherCodificador();
+  let r = codificar(escolhido);
+  if (r.status !== 0 && escolhido !== 'libx264') r = codificar('libx264');
   if (r.status !== 0) {
     throw new Error(`FFmpeg falhou na composição definitiva: ${r.stderr || ''}`);
   }
