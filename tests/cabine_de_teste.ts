@@ -1,7 +1,8 @@
 // Apoio dos testes da T04: servidor no próprio processo, cliente node:http (deixa o fetch livre
 // para o dublê da rede) e pedidos cujo corpo o teste libera quando quer.
 import * as projeto from './projeto_de_teste.ts';
-import { cpSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { copiar } from './copia_do_repositorio.ts';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
@@ -126,7 +127,7 @@ export function retratar(pasta: string): string[] {
 /** Mesmo id em outro perfil (colagem_editorial vem antes na leitura das pastas). */
 export function clonarNoOutroPerfil(m: ManifestoProjeto): ManifestoProjeto {
   const destino = path.join(DIR_PROJETOS, 'colagem_editorial', m.id);
-  cpSync(projeto.pastaDe(m), destino, { recursive: true });
+  copiar(projeto.pastaDe(m), destino);
   const clone: ManifestoProjeto = {
     ...m,
     perfil: 'colagem_editorial',

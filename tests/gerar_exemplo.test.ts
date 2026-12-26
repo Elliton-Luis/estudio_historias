@@ -1,17 +1,17 @@
 // T08 comp. 7: `cli gerar-exemplo`, sempre numa copia do repositorio e com o Remotion duble.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, test, type TestContext } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { ambienteDoFilho, copiarRepositorio } from './copia_do_repositorio.ts';
+import { ambienteDoFilho, copiar, copiarRepositorio } from './copia_do_repositorio.ts';
 import { ffmpeg } from './ffmpeg_de_teste.ts';
 
 const REPOSITORIO = path.resolve(import.meta.dirname, '..');
 const copia = copiarRepositorio({ comDependencias: true });
-cpSync(path.join(REPOSITORIO, 'assets', 'fontes'), path.join(copia.raiz, 'assets', 'fontes'), { recursive: true });
+copiar(path.join(REPOSITORIO, 'assets', 'fontes'), path.join(copia.raiz, 'assets', 'fontes'));
 after(copia.apagar);
 
 // Sons falsos: sem eles o comando chamaria o Python do projeto para sintetizar os efeitos.

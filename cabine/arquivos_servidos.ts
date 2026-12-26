@@ -3,6 +3,7 @@ import type http from 'node:http';
 import path from 'node:path';
 import type { Readable } from 'node:stream';
 import { DIR_ASSETS, DIR_FONTES, DIR_OUTPUT, DIR_PROJETOS, RAIZ, RAIZ_DADOS } from '../engine/caminhos.ts';
+import { estaDentro } from '../engine/ciclo/manifesto_seguro.ts';
 import { responderJson } from './pedido_e_resposta.ts';
 
 const MIME_POR_EXT: Record<string, string> = {
@@ -64,10 +65,12 @@ function enviarConteudo(req: http.IncomingMessage, res: http.ServerResponse, arq
 
 // Um link dentro da pasta de um projeto não pode levar para fora dela.
 function saiDoProjetoPorLink(arquivo: string): boolean {
+  // Em outro disco, path.relative devolve um caminho absoluto: estaDentro cobre esse caso.
+  if (!estaDentro(DIR_PROJETOS, arquivo)) return false;
   const partes = path.relative(DIR_PROJETOS, arquivo).split(path.sep);
-  if (partes[0] === '..' || partes.length < 3) return false;
+  if (partes.length < 3) return false;
   const projeto = realpathSync.native(path.join(DIR_PROJETOS, partes[0], partes[1]));
-  return !realpathSync.native(arquivo).startsWith(projeto + path.sep);
+  return !estaDentro(projeto, realpathSync.native(arquivo));
 }
 
 // Para um arquivo já escolhido por quem chama: não confere pasta.

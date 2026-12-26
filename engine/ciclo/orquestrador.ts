@@ -5,6 +5,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   renameSync,
   rmSync,
   statSync,
@@ -34,7 +35,7 @@ import { obterAdaptadorTexto } from '../roteiro/provedores_texto.ts';
 import { validarRoteiroContraPerfil } from '../roteiro/validar.ts';
 import { calcularAssinaturaFinal, existeVideoFinal, verificarFinalAtualizado } from './assinatura_final.ts';
 import { localizarProjeto } from './id_projeto.ts';
-import { carregarManifestoDaPasta, lerManifestoListavel } from './manifesto_seguro.ts';
+import { carregarManifestoDaPasta, estaDentro, lerManifestoListavel } from './manifesto_seguro.ts';
 import { gerarPreviaDeCena } from './previa_de_cena.ts';
 import { precisaReavaliarFinal, reavaliarVideoFinal, registrarQualidade } from './qualidade_do_projeto.ts';
 import {
@@ -91,8 +92,14 @@ function slugificar(texto: string): string {
   );
 }
 
+// Link: copia o conteúdo do alvo e tira só o link. O alvo nunca muda.
 function moverSeguro(origem: string, destino: string): void {
   mkdirSync(path.dirname(destino), { recursive: true });
+  if (lstatSync(origem).isSymbolicLink()) {
+    copyFileSync(origem, destino);
+    rmSync(origem, { force: true });
+    return;
+  }
   try {
     renameSync(origem, destino);
   } catch {
@@ -518,7 +525,9 @@ export function anexarAudioAoProjeto(
     const seguro = path.basename(origemAbsOuInput);
     destRel = `originais/${seguro}`;
     const destAbs = path.join(pastaAbs, destRel);
-    const dentroDeInput = path.resolve(origemAbsOuInput).startsWith(path.resolve(DIR_INPUT) + path.sep);
+    // Vale o lugar do próprio arquivo ou link, não o do alvo. A pasta usa o caminho real (nome curto do Windows).
+    const lugar = path.join(realpathSync.native(path.dirname(origemAbsOuInput)), seguro);
+    const dentroDeInput = existsSync(DIR_INPUT) && estaDentro(realpathSync.native(DIR_INPUT), lugar);
     if (dentroDeInput) moverSeguro(origemAbsOuInput, destAbs);
     else {
       mkdirSync(path.dirname(destAbs), { recursive: true });

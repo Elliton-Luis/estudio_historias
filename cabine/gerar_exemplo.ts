@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { executarProcesso } from '../engine/ambiente/processos.ts';
+import { executarProcesso, type ResultadoProcesso } from '../engine/ambiente/processos.ts';
 import { DIR_CABINE, DIR_PERFIS, RAIZ } from '../engine/caminhos.ts';
 import type { PerfilVideo } from '../engine/contratos.ts';
 import { carregarPerfil } from '../engine/perfis_loader.ts';
@@ -37,6 +37,11 @@ function copiarParaInput(pastaMidia: string, pastaInput: string): void {
   }
 }
 
+// Um processo pode morrer sem escrever nada: o código de saída é o que sobra para dizer.
+function explicarFalha({ erro, saida, codigo }: ResultadoProcesso): string {
+  return erro.trim() || saida.trim() || `o processo encerrou sem mensagem (código ${codigo ?? 'nenhum, foi interrompido'}).`;
+}
+
 function mostrarAvisos(saida: string, erro: string): void {
   const avisos = saida.split(/\r?\n/).filter((linha) => /\[(AVISO|FALHA)\]/.test(linha));
   console.warn(`A qualidade do exemplo foi reprovada:\n${avisos.join('\n') || erro || saida}`);
@@ -50,13 +55,13 @@ async function renderizarNaPasta(perfil: PerfilVideo, roteiro: string, dados: st
       env: { ...process.env, HS_RAIZ_DADOS: dados },
     });
   const criacao = await rodar('criar', `--perfil=${perfil.id}`, '--sem-voz', `--roteiro=${roteiro}`);
-  if (criacao.codigo !== 0) throw new Error(`Não foi possível criar o exemplo: ${criacao.erro || criacao.saida}`);
+  if (criacao.codigo !== 0) throw new Error(`Não foi possível criar o exemplo: ${explicarFalha(criacao)}`);
 
   const [id] = readdirSync(path.join(dados, 'projetos', perfil.id));
   // Sai com código 1 quando a qualidade não é aprovável, mesmo com o vídeo pronto: vale o arquivo.
   const producao = await rodar('produzir', id);
   const video = path.join(dados, 'output', perfil.id, `${id}.mp4`);
-  if (!existsSync(video)) throw new Error(`Não foi possível gerar o exemplo: ${producao.erro || producao.saida}`);
+  if (!existsSync(video)) throw new Error(`Não foi possível gerar o exemplo: ${explicarFalha(producao)}`);
   if (producao.codigo !== 0) mostrarAvisos(producao.saida, producao.erro);
   return video;
 }
@@ -72,7 +77,7 @@ async function reduzirVideo(origem: string, destino: string, perfil: PerfilVideo
     '-c:a', 'aac', '-b:a', '96k', '-ar', '48000',
     '-t', DURACAO_DO_EXEMPLO_S, '-movflags', '+faststart', '-f', 'mp4', destino,
   ]);
-  if (r.codigo !== 0) throw new Error(`O FFmpeg não reduziu o exemplo: ${r.erro}`);
+  if (r.codigo !== 0) throw new Error(`O FFmpeg não reduziu o exemplo: ${explicarFalha(r)}`);
 }
 
 // O FFmpeg sai com código 0 mesmo sem gravar imagem nenhuma, por exemplo com o corte além do fim.

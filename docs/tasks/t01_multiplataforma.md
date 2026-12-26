@@ -25,7 +25,7 @@
 10. `npm run preparar -- --verificar` só confere, sem instalar nem criar nada.
 11. Cada item sai em uma linha `[OK]`, `[AVISO]` ou `[FALTA]`. Item obrigatório que falta mostra o comando de instalação do sistema (`winget install Gyan.FFmpeg`, `sudo apt install ffmpeg`, `winget install Python.Python.3.12`, `sudo apt install python3 python3-venv`), e o comando sai com código 1. O alinhamento fino (`.venv_ia`) ausente é `[AVISO]`.
 12. `npm test` roda os testes de Node e depois os de Python, nos dois sistemas. Sai com 1 se um dos dois falhar, e roda os dois sempre. `npm test -- <arquivos.test.ts>` roda só esses arquivos e pula o Python.
-13. `requirements.txt` instala no Python 3.11 a 3.13 (`numpy==2.4.6`). O README passa a dizer Python 3.11+.
+13. `requirements.txt` instala no Python 3.11 a 3.13 (`numpy==2.4.6`). O README diz Python 3.11 a 3.14.
 14. `npm run studio` funciona nos dois sistemas: usa `process.execPath` com o CLI do Remotion em `node_modules`, sem `npx`.
 15. Os pacotes do Remotion sobem juntos para `4.0.551`, e `npm audit` não mostra item alto nem crítico. Se sobrar um sem correção publicada, declare qual.
 16. Caminhos gravados no manifesto usam `/` nos dois sistemas (hoje `miniatura` sai com `\` no Windows).
@@ -50,3 +50,9 @@ O teste do GitHub no Windows achou o defeito: `py -3` pega o Python mais novo (3
 - D. O intervalo fica num só lugar do código.
 - E. `.venv` que é link ou junção: `preparar` nunca usa `--clear` nele nem apaga o destino. Fora do intervalo, mostra `[FALTA]` e pede para a pessoa remover o link.
 - F. As chamadas ao Python do sistema usam `PYTHON_MANAGER_AUTOMATIC_INSTALL=false`: `preparar` nunca faz o Windows baixar um Python sozinho.
+
+## Acerto de 2026-12-26: projeto e pasta temporária em discos diferentes
+No Windows do GitHub, o projeto fica em `D:` e a pasta temporária em `C:`, com nome curto (`RUNNER~1`). As fontes davam erro 500. Os testes de `gerar-exemplo` falhavam sem mensagem por outra causa: o `fs.cpSync` do Node 22 no Windows aborta com acento no caminho, e só os testes o usam.
+- G. O projeto, a pasta de dados e a pasta temporária podem ficar em discos diferentes, e o caminho pode vir com nome curto do Windows. A Cabine, a CLI e `gerar-exemplo` funcionam igual. As proteções da T04 continuam.
+- H. Quando `gerar-exemplo` falha, a mensagem sempre diz o motivo.
+- I. Áudio que é link simbólico é sempre copiado, com o conteúdo do alvo: em `input/` ou fora dela, com ou sem caminho informado. O link e o alvo ficam onde estão, menos o link que está em `input/`, que sai da pasta depois da cópia.

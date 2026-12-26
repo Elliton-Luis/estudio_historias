@@ -7,9 +7,9 @@ import { ambienteDoFilho, copiarRepositorio } from './copia_do_repositorio.ts';
 
 const ler = (rel: string) => readFileSync(path.resolve(import.meta.dirname, '..', rel), 'utf-8');
 
-test('comp. 13: requirements fixa numpy 2.4.6 e o README pede Python 3.11+', () => {
+test('comp. 13: requirements fixa numpy 2.4.6 e o README pede Python 3.11 a 3.14', () => {
   assert.match(ler('requirements.txt'), /^numpy==2\.4\.6\s*$/m);
-  assert.match(ler('README.md'), /Python 3\.11\+/);
+  assert.match(ler('README.md'), /Python 3\.11 a 3\.14/);
 });
 
 test('comp. 15: todos os pacotes do Remotion ficam em 4.0.551', () => {

@@ -71,3 +71,33 @@ const refazer = foraDoIntervalo && !venvEhLink(); // `venv --clear` seguiria o l
 ```
 - **Solto:** quem tem só o Python 3.15 precisa instalar outro. A mensagem mostra o comando.
 - **Sem prova:** o gerenciador novo de Python para Windows. A variável que impede o download automático vem da documentação oficial.
+
+## Acerto de 2026-12-26: discos diferentes e áudio que é link
+
+O GitHub testa o Windows com o projeto em `D:` e a pasta temporária em `C:`. Isso mostrou um defeito que um PC com um disco só não mostra.
+
+**Fontes em outro disco** (`cabine/arquivos_servidos.ts`):
+
+```ts
+if (!estaDentro(DIR_PROJETOS, arquivo)) return false;
+```
+
+Entre dois discos, `path.relative` devolve um caminho absoluto. A Cabine tratava a fonte como arquivo de um projeto, não achava a pasta e respondia 500. Agora a função `estaDentro` decide primeiro se o arquivo está em `projetos/`. A proteção contra link que sai do projeto continua igual.
+
+**Áudio que é link** (`engine/ciclo/orquestrador.ts`):
+
+```ts
+if (lstatSync(origem).isSymbolicLink()) {
+  copyFileSync(origem, destino);
+  rmSync(origem, { force: true });
+  return;
+}
+```
+
+Antes, um link em `input/` ia para o projeto como link. Agora o projeto recebe o conteúdo, e só o link sai de `input/`. O arquivo original nunca muda. Se a cópia falhar, o link fica. Um link fora de `input/` é só copiado.
+
+**Mensagem de falha** (`cabine/gerar_exemplo.ts`): se o processo morrer sem escrever nada, `gerar-exemplo` mostra o código de saída.
+
+**Testes:** o `fs.cpSync` do Node 22 no Windows derruba o processo quando o caminho tem acento. Os testes agora copiam arquivo a arquivo com a função `copiar`. O código do projeto não usa `cpSync`.
+
+**Ponta solta:** um link quebrado em `input/` faz a lista de `input/` falhar. Isso já existia antes deste acerto.
