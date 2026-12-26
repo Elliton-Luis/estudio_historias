@@ -68,7 +68,7 @@ function sondar(video: string): Record<string, string> {
 /** Lê o quadro como um player BT.709 de faixa TV. */
 function lerQuadro(video: string, formato: 'rgb24' | 'gray'): Buffer {
   const r = spawnSync('ffmpeg', ['-v', 'error', '-i', video, '-frames:v', '1', '-vf',
-    `scale=in_color_matrix=bt709:in_range=tv,format=${formato}`, '-f', 'rawvideo', '-']);
+    `scale=in_color_matrix=bt709:in_range=tv:flags=accurate_rnd+full_chroma_int,format=${formato}`, '-f', 'rawvideo', '-']);
   assert.ok(r.stdout.length > 0, String(r.stderr));
   return r.stdout;
 }
@@ -106,6 +106,19 @@ for (const modo of ['previa', 'final'] as const) {
     assert.ok(maiorDiferenca <= 4, `cores lidas ${JSON.stringify(lidas)}`);
   });
 }
+
+// O erro do arredondamento rápido depende da versão do FFmpeg: confere a opção pedida, não só a cor.
+test('T03 comp. 3: previa e final pedem arredondamento preciso na conversao de cor', async (t) => {
+  for (const modo of ['previa', 'final'] as const) {
+    await t.test(modo, async () => {
+      await compor(modo);
+
+      const { args } = espiao.abertos.filter((p) => p.args.includes('-vf')).at(-1)!;
+      const flags = /(?:^|,)scale=[^,]*\bflags=([^:,]+)/.exec(args[args.indexOf('-vf') + 1])?.[1].split('+') ?? [];
+      assert.deepEqual(['lanczos', 'accurate_rnd', 'full_chroma_int'].filter((f) => !flags.includes(f)), []);
+    });
+  }
+});
 
 test('T03 comp. 11: o final usa libx264 slow CRF 18 com teto de 8 Mbps, sem tune grain e sem placa', async () => {
   const video = await compor('final', { grao: 0.2 });

@@ -65,6 +65,11 @@ export async function escolherCodificador(
   return escolhido;
 }
 
+// A placa de vídeo só entra a pedido; o padrão é o libx264.
+export async function escolherCodificadorDoFinal(): Promise<Codificador> {
+  return process.env.HS_CODIFICADOR === 'gpu' ? escolherCodificador() : 'libx264';
+}
+
 export function argumentosDoCodificador(codificador: Codificador): string[] {
   const limiteDeTaxa = ['-maxrate', '8M', '-bufsize', '16M'];
   if (codificador !== 'libx264') return ['-c:v', codificador, '-b:v', '8M', ...limiteDeTaxa];

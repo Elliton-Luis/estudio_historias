@@ -1,17 +1,25 @@
 // Itens que ficam dentro do repositório: o preparo instala o que falta, exceto com --verificar.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { ambienteDoPython, localizarPython } from '../../engine/ambiente/python.ts';
-import { escolherCodificador, escolherGl } from '../../engine/ambiente/video.ts';
+import { escolherCodificadorDoFinal, escolherGl } from '../../engine/ambiente/video.ts';
 import { RAIZ } from '../../engine/caminhos.ts';
 import { relatar } from './relatorio.ts';
-import { COMANDO_INSTALAR_PYTHON, lerVersaoDoPython, versaoAtende, type PythonDoSistema } from './sistema.ts';
+import {
+  COMANDO_INSTALAR_PYTHON,
+  COMANDO_INSTALAR_PYTHON_ACEITO,
+  ambienteDoPythonDoSistema,
+  INTERVALO_PYTHON,
+  lerVersaoDoPython,
+  pythonNoIntervalo,
+  type PythonDoSistema,
+} from './sistema.ts';
 
 const PEDIR_PREPARO = 'Rode "npm run preparar".';
 
 function executar(executavel: string, args: string[]): boolean {
-  return spawnSync(executavel, args, { cwd: RAIZ, env: ambienteDoPython(), stdio: 'inherit' }).status === 0;
+  return spawnSync(executavel, args, { cwd: RAIZ, env: ambienteDoPythonDoSistema(), stdio: 'inherit' }).status === 0;
 }
 
 export function prepararPacotesNode(somenteVerificar: boolean): boolean {
@@ -26,16 +34,32 @@ export function prepararPacotesNode(somenteVerificar: boolean): boolean {
   return pronto;
 }
 
-function criarVenv(python: PythonDoSistema): void {
+function criarVenv(python: PythonDoSistema, refazer: boolean): void {
   const pasta = path.join(RAIZ, '.venv');
   const jaExistia = existsSync(pasta);
-  const criou = executar(python.executavel, [...python.argumentos, '-m', 'venv', pasta]);
+  const limpar = refazer ? ['--clear'] : [];
+  const criou = executar(python.executavel, [...python.argumentos, '-m', 'venv', ...limpar, pasta]);
   // Sem python3-venv sobra uma pasta sem pip, que pareceria pronta na próxima execução.
-  if (!criou && !jaExistia) rmSync(pasta, { recursive: true, force: true });
+  if (!criou && (refazer || !jaExistia)) rmSync(pasta, { recursive: true, force: true });
+}
+
+function lerVersaoDoVenv(): string | null {
+  const python = localizarPython('principal');
+  return python ? lerVersaoDoPython(python) : null;
+}
+
+// `venv --clear` segue link e junção e apagaria o conteúdo do destino.
+function venvEhLink(): boolean {
+  return lstatSync(path.join(RAIZ, '.venv'), { throwIfNoEntry: false })?.isSymbolicLink() ?? false;
 }
 
 export function prepararVenv(python: PythonDoSistema | null, somenteVerificar: boolean): string | null {
-  if (!localizarPython('principal') && python && !somenteVerificar) criarVenv(python);
+  if (python && !somenteVerificar) {
+    const anterior = lerVersaoDoVenv();
+    const foraDoIntervalo = anterior !== null && !pythonNoIntervalo(anterior);
+    const refazer = foraDoIntervalo && !venvEhLink();
+    if (!localizarPython('principal') || refazer) criarVenv(python, refazer);
+  }
   const doVenv = localizarPython('principal');
   if (!doVenv) {
     const orientacao = somenteVerificar ? PEDIR_PREPARO : `Instale com: ${COMANDO_INSTALAR_PYTHON}`;
@@ -43,8 +67,17 @@ export function prepararVenv(python: PythonDoSistema | null, somenteVerificar: b
     return null;
   }
   const versao = lerVersaoDoPython(doVenv);
-  if (!versao || !versaoAtende(versao)) {
-    relatar('FALTA', `.venv quebrado ou com Python antigo. Apague a pasta .venv. ${PEDIR_PREPARO}`);
+  if (!versao) {
+    relatar('FALTA', `.venv quebrado. Apague a pasta .venv. ${PEDIR_PREPARO}`);
+    return null;
+  }
+  if (!pythonNoIntervalo(versao) && venvEhLink()) {
+    relatar('FALTA', `.venv é um link com Python ${versao}, fora do ${INTERVALO_PYTHON}. Remova o link. ${PEDIR_PREPARO}`);
+    return null;
+  }
+  if (!pythonNoIntervalo(versao)) {
+    const orientacao = python ? PEDIR_PREPARO : `Instale com: ${COMANDO_INSTALAR_PYTHON_ACEITO}`;
+    relatar('FALTA', `.venv com Python ${versao}, fora do ${INTERVALO_PYTHON}. ${orientacao}`);
     return null;
   }
   relatar('OK', `.venv com Python ${versao}`);
@@ -93,10 +126,11 @@ export async function prepararChrome(somenteVerificar: boolean): Promise<void> {
 export async function mostrarVideo(): Promise<void> {
   try {
     const gl = escolherGl();
-    const codificador = await escolherCodificador();
+    const codificador = await escolherCodificadorDoFinal();
     const grafico = gl === 'swangle' || gl === 'swiftshader' ? 'sem GPU' : 'com GPU';
-    const situacao = codificador === 'libx264' ? 'AVISO' : 'OK';
-    relatar(situacao, `render ${grafico} (gl=${gl}); codificador do vídeo final: ${codificador}`);
+    const semPlacaPedida = process.env.HS_CODIFICADOR === 'gpu' && codificador === 'libx264';
+    const etapas = `segmentos e prévia: libx264; vídeo final: ${codificador}`;
+    relatar(semPlacaPedida ? 'AVISO' : 'OK', `render ${grafico} (gl=${gl}); ${etapas}`);
   } catch (e) {
     relatar('FALTA', (e as Error).message);
   }

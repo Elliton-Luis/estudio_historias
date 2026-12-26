@@ -47,8 +47,7 @@ test('T03 comp. 6: executavel inexistente rejeita com a mensagem de preparo', as
   });
 });
 
-test('T03 comp. 7: durante um processo longo o laco de eventos responde em menos de 200 ms', async () => {
-  const executarProcesso = await carregar();
+async function medirPausas(trabalho: () => Promise<unknown>) {
   let anterior = performance.now();
   let maiorPausaMs = 0;
   let batidas = 0;
@@ -59,10 +58,24 @@ test('T03 comp. 7: durante um processo longo o laco de eventos responde em menos
     batidas++;
   }, 20);
 
-  await executarProcesso(node, ['-e', 'setTimeout(() => {}, 1500)']);
+  await trabalho();
   clearInterval(relogio);
+  return { batidas, maiorPausaMs };
+}
 
-  assert.ok(batidas > 5 && maiorPausaMs < 200, `${batidas} batidas, maior pausa ${maiorPausaMs.toFixed(0)} ms`);
+test('T03 comp. 7: durante um processo longo o laco de eventos responde em menos de 200 ms', async () => {
+  const executarProcesso = await carregar();
+  const medidas: string[] = [];
+  let respondeu = false;
+
+  // CPU cheia atrasa uma medida isolada; um processo bloqueante trava em todas (cerca de 1500 ms).
+  for (let vez = 0; vez < 3 && !respondeu; vez++) {
+    const { batidas, maiorPausaMs } = await medirPausas(() => executarProcesso(node, ['-e', 'setTimeout(() => {}, 1500)']));
+    respondeu = batidas > 5 && maiorPausaMs < 200;
+    medidas.push(`${batidas} batidas, maior pausa ${maiorPausaMs.toFixed(0)} ms`);
+  }
+
+  assert.ok(respondeu, medidas.join('; '));
 });
 
 test('T03 comp. 6: falha do FFmpeg na mixagem mantem a mensagem', async () => {

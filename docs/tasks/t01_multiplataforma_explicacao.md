@@ -62,3 +62,12 @@ export const DIR_PROJETOS = path.join(RAIZ_DADOS, 'projetos');             // os
 - **Sem prova no Linux:** um vídeo completo renderizado e o uso de GPU.
 - **Sem prova:** NVENC, AMF e a CI no GitHub.
 - **Sem teste:** `preparar` rodado duas vezes (conferido à mão) e o retorno para `libx264` (conferido à mão; o teste entra na T03).
+
+## Acerto de 2026-12-26: versão do Python
+**Antes:** `preparar` usava o Python padrão do Windows. Com o 3.15, a instalação falhava, porque o `onnxruntime` só tem pacote pronto do 3.11 ao 3.14. O teste do GitHub achou o defeito.
+**Agora** (`cabine/preparacao/sistema.ts`): se o Python padrão não serve, `preparar` procura do 3.14 ao 3.11 entre os instalados. Um `.venv` com versão que não serve é refeito.
+```ts
+const refazer = foraDoIntervalo && !venvEhLink(); // `venv --clear` seguiria o link e apagaria a pasta de destino
+```
+- **Solto:** quem tem só o Python 3.15 precisa instalar outro. A mensagem mostra o comando.
+- **Sem prova:** o gerenciador novo de Python para Windows. A variável que impede o download automático vem da documentação oficial.

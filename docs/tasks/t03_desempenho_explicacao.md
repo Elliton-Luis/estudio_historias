@@ -12,7 +12,7 @@ Cada quadro passa do navegador para o FFmpeg em JPEG 100. O JPEG usa outra matri
 ```ts
 `scale=...:in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv` // de JPEG para vídeo HD
 ```
-Sem essa linha, as cores mudariam. A maior diferença medida foi 3 em 255.
+Sem essa linha, as cores mudariam. O filtro também usa `flags=lanczos+accurate_rnd+full_chroma_int`: sem isso, o FFmpeg do Ubuntu 24.04 errava um azul em 5 pontos. A maior diferença medida foi 3 em 255.
 
 ## 3. Menos cenas refeitas
 **Antes:** o identificador de cada cena incluía o instante em que ela começa. Aumentar a primeira cena refazia todas.

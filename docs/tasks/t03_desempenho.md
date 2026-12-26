@@ -53,3 +53,6 @@ Número padrão de navegadores e de abas; regra de 25 s da prévia.
 14. (Revisão da T03) O vídeo anterior aberto pela própria Cabine nunca impede a troca. Se a troca direta falha por arquivo aberto, o anterior é renomeado na mesma pasta, o novo entra no lugar e o anterior é apagado. Se o novo não entra, o anterior volta ao nome dele. A mensagem de arquivo aberto do item 13 só aparece quando nem renomear é possível, por outro programa. Restos `.parcial` e `.antigo` do mesmo vídeo são apagados no começo da composição seguinte, sem erro se um deles está em uso.
 15. (Revisão da T03) O navegador do render tem até 120 s para responder, no lugar de 30 s. Motivo: com o computador ocupado, o render parava com erro.
 16. A assinatura de código do segmento inclui o arquivo que divide as palavras da legenda.
+
+## Acerto de 2026-12-26: arredondamento da cor
+No FFmpeg 6.1 do Ubuntu 24.04, o azul `40,60,200` saía `39,58,195`. A conversão da composição passa a usar `accurate_rnd` e `full_chroma_int` junto do `lanczos`, na prévia e no final. Medido no mesmo Ubuntu: a maior diferença cai de 5 para 1 em 255, com leitura precisa. O limite de 4 do comportamento 3 não muda.

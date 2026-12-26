@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { executarProcesso } from '../ambiente/processos.ts';
-import { argumentosDoCodificador, escolherCodificador, type Codificador } from '../ambiente/video.ts';
+import { argumentosDoCodificador, escolherCodificadorDoFinal } from '../ambiente/video.ts';
 import { apagarSeLivre, apagarSobrasDoVideo, nomearTemporario, trocarVideoAnterior } from './troca_do_video.ts';
 
 export type OpcoesComposicao = {
@@ -23,7 +23,7 @@ const METADADOS_DE_COR = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '
 function montarFiltros(opts: OpcoesComposicao): string[] {
   // Os segmentos vêm do JPEG: faixa completa e matriz BT.601.
   const filtros = [
-    `scale=${opts.larguraAlvo}:${opts.alturaAlvo}:flags=lanczos:in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv`,
+    `scale=${opts.larguraAlvo}:${opts.alturaAlvo}:flags=lanczos+accurate_rnd+full_chroma_int:in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv`,
     'format=yuv420p',
     'setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709',
   ];
@@ -81,8 +81,7 @@ async function codificarMp4(opts: OpcoesComposicao, saidaMp4: string): Promise<v
     return;
   }
 
-  // A placa de vídeo só entra a pedido; o padrão é o libx264.
-  const escolhido: Codificador = process.env.HS_CODIFICADOR === 'gpu' ? await escolherCodificador() : 'libx264';
+  const escolhido = await escolherCodificadorDoFinal();
   let r = await codificar(
     argumentosDoCodificador(escolhido),
     escolhido === 'libx264' ? filtros : [...filtros, 'format=nv12'],

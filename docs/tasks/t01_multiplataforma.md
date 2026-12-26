@@ -41,3 +41,12 @@
 
 ## Não mexer
 Lógica de etapas do orquestrador, hash de segmento e formato PNG (T02 e T03).
+
+## Acerto de 2026-12-26: versão do Python
+O teste do GitHub no Windows achou o defeito: `py -3` pega o Python mais novo (3.15), e o `onnxruntime` só tem pacote pronto do 3.11 ao 3.14.
+- A. `preparar` só aceita Python do 3.11 ao 3.14. Se o Python padrão está fora desse intervalo, procura os outros instalados, do mais novo ao mais antigo: `py -3.14` a `py -3.11` no Windows, `python3.14` a `python3.11` no Linux.
+- B. Se só existe versão fora do intervalo, a mensagem `[FALTA]` diz a versão achada, o intervalo aceito e o comando de instalação de uma versão que serve.
+- C. `.venv` criado com versão fora do intervalo: `preparar` cria de novo com `venv --clear` quando há um Python que serve. Com `--verificar`, só avisa. `.venv` dentro do intervalo nunca é refeito.
+- D. O intervalo fica num só lugar do código.
+- E. `.venv` que é link ou junção: `preparar` nunca usa `--clear` nele nem apaga o destino. Fora do intervalo, mostra `[FALTA]` e pede para a pessoa remover o link.
+- F. As chamadas ao Python do sistema usam `PYTHON_MANAGER_AUTOMATIC_INSTALL=false`: `preparar` nunca faz o Windows baixar um Python sozinho.
