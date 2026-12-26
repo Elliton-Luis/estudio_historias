@@ -47,3 +47,20 @@ O navegador do render agora tem até 120 s para responder, no lugar de 30 s. Com
 - Render real de 4 s: H.264 High, BT.709, 4,9 Mbps, quadro conferido. O final saiu em 13 s, sem refazer cena.
 - **Sem prova:** placa de vídeo real no render completo e o alinhador real em Python.
 - Nenhum humano assistiu aos vídeos.
+
+## Medidas de 2026-12-26: antes e depois
+
+Mesmo PC com Windows, vídeo de colagem de 11 s com 3 cenas. "Antes" é o commit `ef8d881`, e "agora" é o `779f83c`. São duas rodadas, em ordem invertida. A prévia tem uma rodada só.
+
+| Etapa | Antes | Agora |
+|---|---|---|
+| Vídeo final do zero | 45 s e 44 s | 68 s e 49 s |
+| Vídeo final depois de mudar 1 cena | 44 s e 48 s | 39 s e 41 s |
+| Prévia depois de mudar 1 cena | 51 s | 25 s |
+| Tamanho do vídeo final | 15,0 MB | 5,1 MB |
+
+- **Vídeo do zero:** ficou mais lento. O final agora usa o processador (`libx264 -preset slow`), que leva 22 s neste vídeo. A placa de vídeo levava 5 s, mas o arquivo ficava 3 vezes maior.
+- **Mudar uma cena:** ficou mais rápido, porque a engine refaz só essa cena. Antes ela refazia as três. O ganho deve crescer com o número de cenas, mas ninguém mediu um vídeo longo.
+- **JPEG no lugar de PNG:** não mostrou ganho neste vídeo.
+
+O `preset medium` leva 16 s no lugar de 22 s, com a mesma qualidade (SSIM 0,992) e um arquivo 8% maior. O `slow` fica, porque o usuário pediu o menor arquivo.
