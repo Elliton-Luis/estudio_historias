@@ -1,5 +1,5 @@
 import { Config } from '@remotion/cli/config';
 
-// Usado pelo `npm run studio`. O render via CLI do projeto configura isso em src/pipeline/render.ts.
+// Usado pelo `npm run studio`. O render do projeto configura isso em engine/render/renderizar_segmentos.ts.
 Config.setVideoImageFormat('jpeg');
 Config.setChromiumOpenGlRenderer('angle');

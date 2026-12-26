@@ -9,7 +9,7 @@ Molde de referência: `exemplos/colagem_editorial.txt`.
 ## Regras fixas de direção (para qualquer IA reproduzir o mesmo nível)
 
 1. **Cabeçalho obrigatório:**
-   - `estilo: colagem_editorial` (`pixel: 1` nítido 1080p, sem VHS, sem tremor de câmera, sem música sintética invasiva — o ritmo vem do foley tátil de papel, régua, balança, ticker e carimbo).
+   - `estilo: colagem_editorial` (1080p nítido, sem VHS, sem tremor de câmera, sem música sintética invasiva — o ritmo vem do foley tátil de papel, régua, balança, ticker e carimbo).
    - Voz (quando narrado): pura, limpa e sem efeitos (`@narrador: kokoro pm_alex | vel 1.2 | idioma pt-br` localmente, ou `magpie EN-US.Leo.Calm` em inglês).
 2. **Estrutura clássica em 5 atos (24 a 45 segundos, 5 cenas):**
    - **Ato 1 — Gancho imediato (`colagem_duelo` ou `termostato`):** abre nos primeiros 0,4 s mostrando o contraste concreto (ex.: `DÓLAR RECUA` vs `IBOVESPA SOBE +0,63%`) e cola a etiqueta central do gatilho (`etiqueta="GATILHO: ..."`).

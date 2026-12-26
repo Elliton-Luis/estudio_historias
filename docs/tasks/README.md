@@ -15,6 +15,7 @@ Cada task tem um contrato (`t0N_<assunto>.md`) e, no fim, uma explicação (`t0N
 | Visual novo e README simples. | "mude também o visual, deixando mais moderno e simples"; "atualize o README, deixe bem simples" | Manter o visual atual |
 | O vídeo final não tem grão e tem teto de 8 Mbps. | "preciso que ele seja o menor possivel sem compressões na qualidade visual"; "pode desligar o grão e usar teto de 8mbps" | 11 Mbps fixos com grão. No projeto `videos/`, o usuário já não viu diferença a 8 Mbps (2026-12-18) |
 | Cada modelo mostra um vídeo de exemplo de 10 s na Cabine. | "descrição não vale de nada, faça um video de 10s [...] mostrando cada genero claramente" | Só nome e descrição |
+| A legenda é escolha do usuário em cada vídeo. O agente pergunta antes de escrever o roteiro. | "a legeneda é escolha do user né?" (2026-12-26) | Legenda sempre ligada |
 
 Medida que apoia o JPEG: quadro JPEG 100 contra PNG tem PSNR médio de 50 dB. A codificação final sozinha tem 38 dB.
 

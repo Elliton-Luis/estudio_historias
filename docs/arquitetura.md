@@ -1,51 +1,91 @@
 # Arquitetura
 
-O sistema gera vídeos e documentários **100% 2D** (9:16 e 16:9) diretamente por código, dividido em **3 camadas estritas**:
+O sistema gera vídeos **100% 2D** (`9:16` e `16:9`) por código, no Windows e no Linux. Ele tem **3 camadas**.
 
 ```
-estudio_historias/
-├── engine/          # 1. ENGINE (núcleo técnico puro, cego a estilos)
-│   ├── contratos.ts # Interfaces entre perfis, pipeline, render e adaptadores
-│   ├── roteiro/     # Parser em memória, validação por perfil, prompt e adaptadores LLM
-│   ├── audio/       # Alinhamento MMS_FA/proporcional (ElevenLabs + TTS), foley e mix 48 kHz
-│   ├── midia/       # Acervo reutilizável (assets/indice.json) + Wikimedia/Openverse/Pexels
-│   ├── video/       # Composição 2D Remotion agnóstica de perfil
-│   ├── render/      # Segmentos lossless incrementais, prévia inteligente e qualidade.ts
-│   └── ciclo/       # Orquestrador com manifesto.json, retomada, aprovação e limpeza de fábrica
+├── engine/          # 1. núcleo técnico, sem estilo
+│   ├── contratos.ts # interfaces entre perfis, pipeline, render e adaptadores
+│   ├── ambiente/    # escolhe Python, modo gráfico e codificador em cada sistema
+│   ├── roteiro/     # leitura, validação, idiomas, prompt e adaptadores de LLM
+│   ├── audio/       # alinhamento, TTS, foley e mixagem em 48 kHz
+│   ├── midia/       # acervo e busca de fotos livres
+│   ├── video/       # composição 2D no Remotion
+│   ├── render/      # segmentos por cena, composição do MP4 e qualidade
+│   └── ciclo/       # orquestrador, manifesto, recados, aprovação e limpeza
 │
-├── perfis/          # 2. VIDEO PROFILES (regras estritas, tema, foley e cenas 2D)
-│   ├── _base/       # Kit 2D compartilhado (fontes OFL, texturas canvas, cenas documentais)
+├── perfis/          # 2. modelos de vídeo (regras, tema, foley, cenas 2D e exemplo)
+│   ├── _base/
 │   ├── colagem_editorial/
 │   ├── documentario_escuro/
 │   ├── arquivo_historico/
 │   └── minimalista_dados/
 │
-├── cabine/          # 3. CABINE (interface web local http://localhost:3000 + CLI)
+├── cabine/          # 3. Cabine web (pagina/) e linha de comando
 │
-├── assets/          # Acervo reutilizável (fontes/, sons/, musicas/, imagens/ + indice.json)
-├── input/           # Fila temporária sempre limpa após ingestão
-├── projetos/        # Estado vivo e histórico reprodutível (<perfil>/<data_slug>/manifesto.json)
-└── output/          # MP4s definitivos 100% aprovados (<perfil>/<id>.mp4)
+├── assets/          # fontes, sons, músicas, fotos e indice.json
+├── input/           # fila temporária, vazia após a ingestão
+├── projetos/        # <perfil>/<data_nome>/manifesto.json
+└── output/          # <perfil>/<id>.mp4
 ```
 
-## Pipeline Modular e Máquina de Estados (`manifesto.json`)
+## Instalação (`cabine/preparar.ts`)
 
-Cada projeto percorre etapas independentes com `status`, `progresso_pct` e `hash_entrada` salvos a cada passo:
+`npm run preparar` instala os pacotes Node, o `.venv`, o `requirements.txt` e o Chrome do Remotion.
+Ele só confere o Node.js, o FFmpeg e o Python do sistema. Com `--verificar`, ele não instala nada.
 
-1. **`ingestao`**: move arquivos de `input/` (roteiro, áudio ElevenLabs, fotos) para `projetos/<perfil>/<id>/originais/`, deixando `input/` imediatamente limpo.
-2. **`roteiro`**: valida `roteiro.txt` em memória contra `perfil.json`, ou elabora o roteiro a partir de um tema obedecendo ao `REGRAS.md` do perfil e extrai `locucao_elevenlabs.txt`.
-   - *Pausa Agnóstica:* quando o modo de voz é `externo` (ElevenLabs) e o áudio ainda não foi enviado, o pipeline pausa automaticamente em `aguardando_audio` para aprovação do roteiro e gravação da locução.
-3. **`midia`**: consulta primeiro `assets/indice.json` (custo zero); se necessário, busca imagens livres sem chave (Wikimedia Commons / Openverse, ou Pexels se `PEXELS_API_KEY` estiver configurada).
-4. **`audio`**: alinha o áudio único do ElevenLabs palavra a palavra às cenas (ou sintetiza falas em cache via fallback Kokoro/Magpie), injeta o `foley_padrao` declarativo do perfil e mixa `audio_final.wav` em **48 kHz** (`-16 LUFS` com sidechain ducking e limitador True Peak).
-5. **`previa`**: renderiza segmentos independentes (`intermediarios/cenas/<cena>_e<escala>_<hash>.mkv`, PNG + H.264 CRF 0 `yuv444p`) e extrai miniaturas por cena.
-   - *Regra de Prévia Inteligente:* usa `escala = 0.5` apenas quando há **> 25 s** de cenas fora do cache `1.0x`. Em vídeos curtos ou quando apenas 1–2 cenas foram editadas (≤ 25 s), renderiza já em `1.0x` para reaproveitar os mesmos clipes sem perda na exportação final.
-6. **`qualidade`**: mede automaticamente via `ebur128`, `ffprobe` e `signalstats` (`LUFS`, `True Peak dBTP`, margem fala×fundo, luminância `YAVG`, resolução e limites de texto do perfil), gravando `qualidade.json`. O projeto entra em `em_revisao` (render concluído ≠ vídeo aprovado).
-7. **`final` & Aprovação**: garante composição 100% (`escala = 1.0`, grão `1x1` nativo do perfil, BT.709 TV range, QSV 11 Mbps ou `libx264 slow crf 16` + AAC 48 kHz) em `output/<perfil>/<id>.mp4`, promove assets marcados como reutilizáveis para `assets/` (deduplicados por SHA-1) e remove **apenas** `intermediarios/`.
+## Etapas do projeto (`manifesto.json`)
 
-## Limpeza de Fábrica (`engine/ciclo/limpeza_fabrica.ts`)
+Cada etapa guarda `status`, `progresso_pct` e `hash_entrada`.
 
-Exige confirmação explícita (`CONFIRMAR_LIMPEZA`) e suporta simulação (`dry-run`) em 4 escopos independentes:
-- `intermediarios`: apaga pastas `intermediarios/` mantendo projetos, originais e outputs.
-- `assets_baixados`: limpa imagens/músicas promovidas e `assets/indice.json`, preservando fontes OFL e foley sintético base.
+1. **Ingestão:** move os arquivos de `input/` para `originais/`.
+2. **Roteiro:** valida o `roteiro.txt` contra o `perfil.json`. Com áudio externo ausente, o projeto para em `aguardando_audio`.
+3. **Mídia:** usa as fotos do projeto e do acervo. Cena sem foto e com `busca_imagem`: busca no Wikimedia Commons, no Openverse ou no Pexels (com chave). O `manifesto.json` guarda a foto de cada cena.
+4. **Áudio:** alinha o áudio externo às palavras, ou cria as falas por TTS. Depois mixa `audio_final.wav` em 48 kHz.
+5. **Prévia:** renderiza cada cena em um clipe próprio e monta `intermediarios/previa.mp4`.
+6. **Qualidade:** mede LUFS, True Peak, margem fala×fundo, YAVG e resolução. O projeto fica em `em_revisao`.
+7. **Final:** gera `output/<perfil>/<id>.mp4` em escala 1.0.
+
+## Render
+
+- Cada quadro sai do navegador em JPEG 100, na prévia e no final.
+- Cada cena vira um clipe H.264 CRF 0 `yuv444p` em `intermediarios/cenas/`. A engine reaproveita os clipes das cenas que não mudaram.
+- A prévia usa escala 0.5 quando mais de 25 s de cenas faltam no cache de escala 1.0. Senão, usa escala 1.0.
+- O vídeo final usa `libx264 -preset slow -crf 18`, com teto de 8 Mbps, BT.709 e AAC 48 kHz. Os 4 perfis não têm grão (`grao_1080p: 0`).
+- A engine grava o MP4 em um arquivo temporário. Se a geração falha, o vídeo anterior continua igual.
+
+## Prévia de uma cena
+
+`conferir --cena=<id_cena>` grava `intermediarios/previa_cena.mp4`, com o trecho de áudio e de legendas da cena.
+A prévia completa, a folha de contato, a qualidade e o estado não mudam.
+
+## Aprovação
+
+O vídeo final guarda uma assinatura do roteiro, da voz, do áudio, das fotos e do perfil.
+O `aprovar` exige essa assinatura igual à do projeto atual e uma qualidade sem falhas. `--forcar` ignora só a qualidade.
+A aprovação guarda os assets marcados em `assets/` e apaga apenas `intermediarios/`.
+
+## Idiomas
+
+O padrão é `pt-br`, e a engine aceita qualquer código de idioma (`engine/roteiro/idiomas.ts`).
+Textos sem espaços, como japonês e chinês, são divididos em palavras por `Intl.Segmenter`.
+Se a maioria das palavras usa outro alfabeto, o alinhamento é proporcional, sem o modelo fonético.
+
+## Cabine
+
+- Atende só em `127.0.0.1`, sem login. Ela recusa pedidos de outra origem.
+- Faz uma operação por vez em cada projeto.
+- A página lê `/api/pulso` e atualiza sozinha.
+- Ela serve para acompanhar, ver, editar e citar. Quem cria o projeto é o agente.
+- Os recados ficam em `recados.md`, na pasta do projeto (`engine/ciclo/recados.ts`).
+- Cada perfil mostra o `exemplo.mp4`. O comando `gerar-exemplo` refaz o vídeo.
+
+## Limpeza (`engine/ciclo/limpeza_fabrica.ts`)
+
+Exige `CONFIRMAR_LIMPEZA` e aceita simulação. Tem 4 escopos:
+
+- `intermediarios`: apaga as pastas `intermediarios/`.
+- `assets_baixados`: apaga fotos e músicas do acervo e o `assets/indice.json`. Apaga também os `.wav` de `assets/sons/` que não são do foley do projeto. Mantém as fontes e o foley.
 - `projetos_e_outputs`: esvazia `input/`, `projetos/` e `output/`.
-- `configuracoes`: restaura `cabine_config.json` para os padrões de fábrica (sem nunca tocar em `.env`).
+- `configuracoes`: volta o `cabine_config.json` ao padrão. Nunca toca no `.env`.
+
+As variáveis de ambiente estão no [guia do agente](guia_agente.md#10-variáveis-de-ambiente).
