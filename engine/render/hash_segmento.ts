@@ -37,8 +37,8 @@ function falasVisiveisNaCena(tl: TimelineProjeto, c: CenaTimeline) {
       tl.falas[posicao + 1]?.inicio ?? Infinity,
     );
     if (f.inicio >= c.inicio + c.duracao || fimVisivel <= c.inicio) return [];
-    const { texto, duracao, palavras } = f;
-    return [{ posicao, texto, duracao, palavras, inicio: f.inicio - c.inicio }];
+    const { texto, duracao, palavras, termos } = f;
+    return [{ posicao, texto, duracao, palavras, termos, inicio: f.inicio - c.inicio }];
   });
 }
 

@@ -6,6 +6,8 @@ import { mixarAudioProjeto } from '../audio/mixagem.ts';
 import { listarNomesSonsRoteiro, montarTimelineProjeto } from '../audio/timeline.ts';
 import type { ManifestoProjeto, PerfilVideo, RoteiroParsed, TimelineProjeto } from '../contratos.ts';
 import { localizarArquivoDoRoteiro } from '../midia/arquivo_do_roteiro.ts';
+import { normalizarIdioma } from '../roteiro/idiomas.ts';
+import { dividirTextoSemEspacos, marcaDoAlinhamento } from '../roteiro/palavras.ts';
 import { interpretarRoteiro } from '../roteiro/parser.ts';
 import { validarRoteiroContraPerfil } from '../roteiro/validar.ts';
 
@@ -21,6 +23,8 @@ export function lerRoteiroDoProjeto(
     perfilPadrao: perfil.id,
     proporcaoForcada: manifesto.proporcao,
   });
+  // O idioma editado direto no roteiro.txt vale; sem a linha, o do manifesto fica.
+  if (roteiro.idioma) manifesto.idioma = roteiro.idioma;
   const val = validarRoteiroContraPerfil(roteiro, perfil, manifesto.modo_voz);
   if (!val.valido) {
     throw new Error(`Validação do roteiro falhou:\n${val.erros.join('\n')}`);
@@ -53,7 +57,8 @@ export function calcularHashAudio(
   const audio = localizarAudioOriginal(manifesto, roteiro, pastaAbs);
   const assinaturaAudio =
     audio && existsSync(audio) ? `${statSync(audio).size}:${Math.round(statSync(audio).mtimeMs)}` : 'sem_arq';
-  return hashTexto(`${textoRoteiro}|${manifesto.modo_voz}|${assinaturaAudio}|${JSON.stringify(perfil)}`);
+  const marca = marcaDoAlinhamento(roteiro.cenas.flatMap((c) => c.falas.map((f) => f.texto)));
+  return hashTexto(`${textoRoteiro}|${manifesto.modo_voz}|${assinaturaAudio}|${JSON.stringify(perfil)}${marca}`);
 }
 
 export function lerTimelineEmCache(
@@ -85,18 +90,25 @@ export async function montarTimelineDoProjeto(
   perfil: PerfilVideo,
   pastaAbs: string,
 ): Promise<TimelineProjeto> {
+  const idioma = normalizarIdioma(manifesto.idioma);
   const resVoz = await prepararAudioVoz(
     roteiro,
     manifesto.modo_voz,
     pastaAbs,
     path.join(pastaAbs, 'intermediarios'),
     localizarAudioOriginal(manifesto, roteiro, pastaAbs),
+    idioma,
   );
   const arquivosDosSons = new Map<string, string>();
   for (const som of listarNomesSonsRoteiro(roteiro, perfil)) {
     arquivosDosSons.set(som, await resolverArquivoSom(som, pastaAbs));
   }
-  return montarTimelineProjeto(roteiro, perfil, resVoz, (som) => arquivosDosSons.get(som)!);
+  const timeline = montarTimelineProjeto(roteiro, perfil, resVoz, (som) => arquivosDosSons.get(som)!);
+  for (const fala of timeline.falas) {
+    const termos = dividirTextoSemEspacos(fala.texto, idioma);
+    if (termos) fala.termos = termos;
+  }
+  return timeline;
 }
 
 export async function mixarTimelineDoProjeto(

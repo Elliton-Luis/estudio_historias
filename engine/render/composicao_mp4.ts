@@ -1,8 +1,8 @@
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { executarProcesso } from '../ambiente/processos.ts';
 import { argumentosDoCodificador, escolherCodificador, type Codificador } from '../ambiente/video.ts';
-import { apagarSobrasDoVideo, nomearTemporario, trocarVideoAnterior } from './troca_do_video.ts';
+import { apagarSeLivre, apagarSobrasDoVideo, nomearTemporario, trocarVideoAnterior } from './troca_do_video.ts';
 
 export type OpcoesComposicao = {
   clipes: string[];
@@ -59,7 +59,7 @@ export async function comporMp4FinalOuPrevia(opts: OpcoesComposicao): Promise<vo
     await codificarMp4(opts, temporario);
     await trocarVideoAnterior(temporario, destino);
   } finally {
-    rmSync(temporario, { force: true });
+    apagarSeLivre(temporario);
   }
 }
 

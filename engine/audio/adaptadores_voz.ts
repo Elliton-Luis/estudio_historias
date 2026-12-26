@@ -5,6 +5,9 @@ import { executarProcesso } from '../ambiente/processos.ts';
 import { ambienteDoPython, exigirPython } from '../ambiente/python.ts';
 import { DIR_ASSETS, DIR_ENGINE } from '../caminhos.ts';
 import { localizarArquivoDoRoteiro } from '../midia/arquivo_do_roteiro.ts';
+import { IDIOMA_PADRAO } from '../roteiro/idiomas.ts';
+import { dividirPalavras, dividirTextoSemEspacos, marcaDoAlinhamento } from '../roteiro/palavras.ts';
+import { completarVozesDasFalas } from './vozes_das_falas.ts';
 import type { ModoVozProjeto, RoteiroParsed } from '../contratos.ts';
 
 export type AlinhamentoCenaUnico = {
@@ -66,6 +69,7 @@ export async function prepararAudioVoz(
   pastaProjeto: string,
   pastaIntermediarios: string,
   caminhoAudioExternoAbs?: string,
+  idioma: string = IDIOMA_PADRAO,
 ): Promise<ResultadoAudioVoz> {
   mkdirSync(pastaIntermediarios, { recursive: true });
 
@@ -88,16 +92,20 @@ export async function prepararAudioVoz(
       texto: c.falas.map((f) => f.texto).join(' ').trim(),
       duracao_min: c.duracao_min ?? 2.5,
     }));
+    const comPalavras = payloadCenas.map((c) => ({ ...c, palavras: dividirPalavras(c.texto, idioma) }));
+    // A lista só entra no hash quando muda a divisão, para manter o cache dos textos com espaços.
+    const assinaturaCenas = payloadCenas.map((c) => ({ ...c, palavras: dividirTextoSemEspacos(c.texto, idioma) }));
     const hashAudio = createHash('sha1')
       .update(readFileSync(arqAudio))
-      .update(JSON.stringify(payloadCenas))
+      .update(JSON.stringify(assinaturaCenas))
+      .update(marcaDoAlinhamento(payloadCenas.map((c) => c.texto)))
       .digest('hex')
       .slice(0, 12);
 
     const arqCache = path.join(pastaIntermediarios, `alinhamento_${hashAudio}.json`);
     if (!existsSync(arqCache)) {
       const arqCenasIn = path.join(pastaIntermediarios, 'cenas_alinhar.json');
-      writeFileSync(arqCenasIn, JSON.stringify(payloadCenas, null, 2), 'utf-8');
+      writeFileSync(arqCenasIn, JSON.stringify(comPalavras, null, 2), 'utf-8');
       const r = await executarProcesso(
         exigirPython('ia'),
         [path.join(DIR_ENGINE, 'audio/alinhar.py'), '--unico', arqAudio, arqCenasIn, arqCache],
@@ -129,22 +137,16 @@ export async function prepararAudioVoz(
   }
 
   const provedorPadrao = modoVoz === 'tts_magpie' ? 'magpie' : 'kokoro';
-  const vozes = { ...roteiro.vozes };
-  for (const c of roteiro.cenas) {
-    for (const f of c.falas) {
-      if (!vozes[f.quem]) {
-        vozes[f.quem] =
-          provedorPadrao === 'magpie'
-            ? { provedor: 'magpie', voz: 'Magpie-Multilingual.PT-BR.Diego', idioma: 'pt-BR' }
-            : { provedor: 'kokoro', voz: 'pm_alex', velocidade: 1.05, idioma: 'pt-br' };
-      }
-    }
-  }
+  const vozes = completarVozesDasFalas(roteiro, provedorPadrao, idioma);
+  const cenas = roteiro.cenas.map((c) => ({
+    ...c,
+    falas: c.falas.map((f) => ({ ...f, palavras: dividirPalavras(f.texto, idioma) })),
+  }));
 
   const arqEntradaTts = path.join(pastaIntermediarios, 'tts_entrada.json');
   writeFileSync(
     arqEntradaTts,
-    JSON.stringify({ vozes, cenas: roteiro.cenas }, null, 2),
+    JSON.stringify({ vozes, cenas }, null, 2),
     'utf-8',
   );
   const r = await executarProcesso(

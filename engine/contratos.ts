@@ -137,6 +137,7 @@ export type CenaRoteiro = {
 };
 
 export type RoteiroParsed = {
+  idioma?: string;
   titulo: string;
   perfil: string;
   formato: FormatoVideo;
@@ -157,6 +158,7 @@ export type FalaTimeline = {
   inicio: number; // frame absoluto
   duracao: number; // frames
   palavras?: PalavraAlinhada[];
+  termos?: string[]; // só em texto sem espaços
 };
 
 export type SomTimeline = {
@@ -285,7 +287,7 @@ export type ManifestoProjeto = {
   proporcao: ProporcaoTela;
   modo_voz: ModoVozProjeto;
   tema_inicial?: string;
-  idioma: 'pt-br' | 'en-us';
+  idioma: string;
   duracao_alvo_s: number;
   status: StatusProjeto;
   criado_em: string;

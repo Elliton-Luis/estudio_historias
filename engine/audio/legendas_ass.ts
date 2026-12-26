@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import type { TimelineProjeto } from '../contratos.ts';
-import { palavrasVisiveis, quebrarLinhas } from '../roteiro/palavras.ts';
+import { juntarPalavras, palavrasVisiveis, quebrarLinhas } from '../roteiro/palavras.ts';
 
 const SEGURA_FRAMES = 10;
 
@@ -51,7 +51,10 @@ export function gerarLegendasAss(
     const linhas = quebrarLinhas(
       vis.map((p) => p.exibir),
       maxChars,
+      vis.map((p) => p.separador),
     );
+    const juntarLinha = (linha: number[], textos: string[]) =>
+      juntarPalavras(textos, linha.map((j) => vis[j].separador));
 
     vis.forEach((p, i) => {
       const li = linhas.findIndex((l) => l.includes(i));
@@ -60,17 +63,16 @@ export function gerarLegendasAss(
       if (fim <= ini) return;
       const anterior =
         li > 0 && ehVertical
-          ? `{\\alpha&H99&\\fscx88\\fscy88}${linhas[li - 1].map((j) => vis[j].exibir).join(' ')}{\\alpha&H00&\\fscx100\\fscy100}\\N`
+          ? `{\\alpha&H99&\\fscx88\\fscy88}${juntarLinha(linhas[li - 1], linhas[li - 1].map((j) => vis[j].exibir))}{\\alpha&H00&\\fscx100\\fscy100}\\N`
           : '';
-      const atual = linhas[li]
-        .map((j) => {
+      const realcadas = linhas[li].map((j) => {
           if (j === i) {
             return `{\\c${corAss(destaque)}\\fscx106\\fscy106}${vis[j].exibir}{\\c${corAss(corTexto)}\\fscx100\\fscy100}`;
           }
           if (j > i) return `{\\alpha&HB0&}${vis[j].exibir}{\\alpha&H00&}`;
           return vis[j].exibir;
-        })
-        .join(' ');
+      });
+      const atual = juntarLinha(linhas[li], realcadas);
       dialogos.push(`Dialogue: 0,${tempoAss(ini / fps)},${tempoAss(fim / fps)},Base,,0,0,0,,${pos}${anterior}${atual}`);
     });
   });

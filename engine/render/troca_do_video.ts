@@ -13,7 +13,7 @@ export const nomearTemporario = (destino: string): string => `${destino}.${rando
 
 const ehArquivoAberto = (e: unknown) => ERROS_DE_ARQUIVO_ABERTO.has((e as NodeJS.ErrnoException).code ?? '');
 
-function apagarSeLivre(arquivo: string): void {
+export function apagarSeLivre(arquivo: string): void {
   try {
     rmSync(arquivo, { force: true });
   } catch {

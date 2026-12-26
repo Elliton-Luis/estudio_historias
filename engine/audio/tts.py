@@ -16,9 +16,13 @@ from pathlib import Path
 
 import soundfile as sf
 
+from letras import tem_letra_fora_do_latim
+
 RAIZ = Path(__file__).resolve().parents[2]
 MOTORES = ("kokoro", "magpie")
 VERSAO_CACHE = 3
+# Só vale para texto fora do latim: o alinhamento guardado antes dela é refeito sem nova síntese.
+VERSAO_ALINHAMENTO = 2
 
 
 def chave_fala(texto: str, cfg: dict) -> str:
@@ -69,6 +73,7 @@ def main() -> None:
 
     novo: dict[str, dict] = {}
     textos: dict[str, str] = {}
+    palavras: dict[str, list[str] | None] = {}
     pendentes: dict[str, list[dict]] = defaultdict(list)
 
     with tempfile.TemporaryDirectory() as d:
@@ -87,9 +92,12 @@ def main() -> None:
                 arquivo = f"falas/{idf}.wav"
                 h = chave_fala(fala["texto"], cfg)
                 textos[idf] = fala["texto"]
+                palavras[idf] = fala.get("palavras")
 
                 if antigo.get(idf, {}).get("hash") == h and (interm / arquivo).exists():
-                    novo[idf] = antigo[idf]
+                    novo[idf] = dict(antigo[idf])
+                    if tem_letra_fora_do_latim(fala["texto"]) and novo[idf].get("alinhamento") != VERSAO_ALINHAMENTO:
+                        novo[idf].pop("palavras", None)
                     ja_no_lote.setdefault(h, arquivo)
                     continue
                 if h in ja_no_lote:
@@ -130,6 +138,7 @@ def main() -> None:
                 {
                     "audio": str(interm / novo[i]["arquivo"]),
                     "texto": textos[i],
+                    "palavras": palavras[i],
                     "saida": str(tmp / f"{i}.palavras.json"),
                 }
                 for i in faltam
@@ -146,6 +155,8 @@ def main() -> None:
                     p_saida = Path(t["saida"])
                     if p_saida.exists():
                         novo[i]["palavras"] = json.loads(p_saida.read_text(encoding="utf-8"))
+                        if tem_letra_fora_do_latim(textos[i]):
+                            novo[i]["alinhamento"] = VERSAO_ALINHAMENTO
 
     arq_manifesto.write_text(json.dumps(novo, indent=2, ensure_ascii=False), encoding="utf-8")
 

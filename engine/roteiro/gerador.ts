@@ -8,6 +8,7 @@ import type {
   RoteiroParsed,
 } from '../contratos.ts';
 import { carregarPerfil } from '../perfis_loader.ts';
+import { IDIOMA_PADRAO, nomeDoIdioma, vozPadraoDoIdioma } from './idiomas.ts';
 import { extrairTextoLocucaoElevenLabs, interpretarRoteiro, limparBlocoMarkdown } from './parser.ts';
 import { listarSonsDisponiveis, validarRoteiroContraPerfil } from './validar.ts';
 
@@ -16,16 +17,23 @@ export type OpcoesGeracaoRoteiro = {
   tema: string;
   duracaoAlvoS?: number;
   proporcao?: ProporcaoTela;
-  idioma?: 'pt-br' | 'en-us';
+  idioma?: string;
   modoVoz?: ModoVozProjeto;
 };
+
+function exemploDeVoz(modoVoz: ModoVozProjeto, idioma: string): string {
+  const motor = modoVoz === 'tts_magpie' ? 'magpie' : 'kokoro';
+  const padrao = vozPadraoDoIdioma(motor, idioma);
+  const voz = padrao?.voz.replace('Magpie-Multilingual.', '') ?? '<voz do idioma>';
+  return motor === 'magpie' ? `magpie ${voz}` : `kokoro ${voz} | vel 1.05 | idioma ${padrao?.idioma ?? idioma}`;
+}
 
 // Monta as instrucoes estritas a partir do perfil.json + REGRAS.md do perfil (zero regras hardcoded na engine).
 export function montarInstrucoesPerfil(opcoes: OpcoesGeracaoRoteiro): string {
   const perfil: PerfilVideo = carregarPerfil(opcoes.perfilId);
   const proporcao = opcoes.proporcao ?? perfil.proporcao_padrao;
   const duracao = opcoes.duracaoAlvoS ?? (proporcao === '16:9' ? 90 : 30);
-  const idioma = opcoes.idioma ?? 'pt-br';
+  const idioma = opcoes.idioma ?? IDIOMA_PADRAO;
   const modoVoz = opcoes.modoVoz ?? 'externo';
   const cenasCatalogo = listarCenasDoPerfil(perfil.cenas_permitidas);
   const sons = listarSonsDisponiveis();
@@ -42,20 +50,21 @@ export function montarInstrucoesPerfil(opcoes: OpcoesGeracaoRoteiro): string {
       ? `- MODO SEM NARRAÇÃO: NÃO declare @vozes nem linhas "narrador:". Toda cena DEVE ter duração explícita (ex.: "| ${perfil.transicao_padrao} 4.8s |") e, se o perfil usar tira de papel, preencha legenda_tira="Frase 1;Frase 2".`
       : modoVoz === 'externo'
         ? `- MODO LOCUÇÃO EXTERNA (ElevenLabs): escreva em cada cena "narrador: <texto natural para locução humana>" (pontuação limpa, ritmo editorial, ~2,4 palavras por segundo). O sistema extrairá automaticamente o texto limpo para o usuário gravar no ElevenLabs e alinhará palavra a palavra depois.`
-        : `- MODO TTS FALLBACK (${modoVoz}): declare no cabeçalho "@narrador: ${modoVoz === 'tts_magpie' ? 'magpie PT-BR.Diego' : `kokoro ${idioma === 'en-us' ? 'am_adam' : 'pm_alex'} | vel 1.05 | idioma ${idioma}`}" e escreva "narrador: <fala>" em cada cena.`;
+        : `- MODO TTS FALLBACK (${modoVoz}): declare no cabeçalho "@narrador: ${exemploDeVoz(modoVoz, idioma)}" e escreva "narrador: <fala>" em cada cena.`;
 
   return `Você é um roteirista e diretor de documentários 2D. Responda APENAS com o conteúdo puro de roteiro.txt, sem explicações antes ou depois.
 
 PERFIL SELECIONADO: ${perfil.nome} (${perfil.id})
 DESCRIÇÃO: ${perfil.descricao}
 PROPORÇÃO DE TELA: ${proporcao} (${perfil.fps_padrao} fps)
-IDIOMA: ${idioma === 'en-us' ? 'Inglês (en-US)' : 'Português do Brasil (pt-BR)'}
+IDIOMA: ${nomeDoIdioma(idioma)} (${idioma})
+Escreva as falas e os textos na tela nesse idioma.
 DURAÇÃO ALVO: ~${duracao} segundos
 
 FORMATO EXATO DE roteiro.txt:
   titulo: Título Editorial Forte
   perfil: ${perfil.id}
-  formato: ${proporcao}
+  formato: ${proporcao}${idioma === IDIOMA_PADRAO ? '' : `\n  idioma: ${idioma}`}
 
   == id_em_snake_case tipo_da_cena | ${perfil.transicao_padrao} 5.0s | param1="valor" param2=valor
   narrador: Texto falado natural desta cena (quando houver voz).
@@ -131,6 +140,7 @@ export function normalizarCabecalhoRoteiro(
   roteiroBruto: string,
   perfilId: string,
   proporcao: ProporcaoTela,
+  idiomaEscolhido?: string,
 ): string {
   const limpo = limparBlocoMarkdown(roteiroBruto);
   const linhas = limpo.split('\n');
@@ -138,6 +148,12 @@ export function normalizarCabecalhoRoteiro(
   const cab = (idxPrimeiraCena >= 0 ? linhas.slice(0, idxPrimeiraCena) : linhas).filter(
     (l) => !/^\s*(perfil|estilo|formato|proporcao)\s*:/i.test(l),
   );
+  // A opção da criação vence o cabeçalho também no arquivo, que é relido a cada avanço.
+  if (idiomaEscolhido) {
+    cab.forEach((l, i) => {
+      if (/^\s*idioma\s*:/i.test(l)) cab[i] = `idioma: ${idiomaEscolhido}`;
+    });
+  }
   const corpo = idxPrimeiraCena >= 0 ? linhas.slice(idxPrimeiraCena) : [];
   const idxTitulo = cab.findIndex((l) => /^\s*titulo\s*:/i.test(l));
   const insercao = [`perfil: ${perfilId}`, `formato: ${proporcao}`];

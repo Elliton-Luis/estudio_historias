@@ -7,6 +7,7 @@ import type {
   TipoTransicao,
 } from '../contratos.ts';
 import { carregarPerfil, listarIdsPerfis } from '../perfis_loader.ts';
+import { normalizarIdioma } from './idiomas.ts';
 
 const TRANSICOES_VALIDAS: readonly TipoTransicao[] = [
   'corte',
@@ -48,14 +49,15 @@ function parsearVoz(def: string, existentes: Record<string, ConfigVozRoteiro>): 
   let v: ConfigVozRoteiro;
   if (base.startsWith('=')) {
     const origem = existentes[base.slice(1)];
-    v = origem ? { ...origem } : { provedor: 'kokoro', voz: 'pm_alex' };
+    v = origem ? { ...origem } : { provedor: 'kokoro', voz: '' };
   } else {
     const [motor, ...r] = base.split(/\s+/);
     const id = r.join(' ').replace(/^"|"$/g, '');
     if (motor === 'magpie') {
-      v = { provedor: 'magpie', voz: id.startsWith('Magpie') ? id : `Magpie-Multilingual.${id}` };
+      const voz = !id || id.startsWith('Magpie') ? id : `Magpie-Multilingual.${id}`;
+      v = { provedor: 'magpie', voz };
     } else {
-      v = { provedor: 'kokoro', voz: id || 'pm_alex' };
+      v = { provedor: 'kokoro', voz: id }; // sem nome: a voz padrão do idioma entra na síntese
     }
   }
   for (const r of resto) {
@@ -89,6 +91,7 @@ export function interpretarRoteiro(bruto: string, opcoes: OpcoesParserRoteiro = 
   let audioExterno: string | undefined;
   let musica: { arquivo: string; volume: number } | undefined;
   let legendas: boolean | undefined;
+  let idioma: string | undefined;
   const vozes: Record<string, ConfigVozRoteiro> = Object.create(null);
   const cenas: CenaRoteiro[] = [];
   let cenaAtual: CenaRoteiro | null = null;
@@ -154,6 +157,7 @@ export function interpretarRoteiro(bruto: string, opcoes: OpcoesParserRoteiro = 
         const v = l.slice(i + 1).trim();
         if (k === 'titulo') titulo = v;
         else if (k === 'perfil' || k === 'estilo') perfilId = v;
+        else if (k === 'idioma') idioma = v ? normalizarIdioma(v) : undefined;
         else if (k === 'formato' || k === 'proporcao') {
           if (v !== '9:16' && v !== '16:9') throw erro('formato deve ser 9:16 ou 16:9');
           proporcaoExplicitada = v;
@@ -211,6 +215,7 @@ export function interpretarRoteiro(bruto: string, opcoes: OpcoesParserRoteiro = 
     ...(audioExterno ? { audio_externo: audioExterno } : {}),
     ...(musica ? { musica } : {}),
     legendas: legendasAtivas,
+    ...(idioma ? { idioma } : {}),
     vozes,
     cenas,
   };

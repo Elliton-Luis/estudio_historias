@@ -1,6 +1,6 @@
 import { interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import type { ConfigLegendaPerfil, FalaTimeline } from '../../engine/contratos.ts';
-import { limparPalavra, quebrarLinhas, temposPalavras } from '../../engine/roteiro/palavras.ts';
+import { palavrasVisiveis, quebrarLinhas } from '../../engine/roteiro/palavras.ts';
 import {
   COR_COLAGEM,
   ESTILO_TITULO,
@@ -29,11 +29,7 @@ export const LegendaTiraPapel: React.FC<{
   if (idx < 0) return null;
   const fala = falas[idx];
 
-  const brutas = fala.texto.split(/\s+/).filter(Boolean);
-  const tempos = temposPalavras(fala);
-  const visiveis = brutas
-    .map((p, i) => ({ texto: p, limpo: limparPalavra(p), tempo: tempos[i] }))
-    .filter((p) => p.limpo);
+  const visiveis = palavrasVisiveis(fala);
   if (!visiveis.length) return null;
 
   const rel = frame - fala.inicio;
@@ -45,6 +41,7 @@ export const LegendaTiraPapel: React.FC<{
   const ls = quebrarLinhas(
     visiveis.map((p) => p.texto),
     ehVertical ? 22 : 34,
+    visiveis.map((p) => p.separador),
   );
   const li = Math.max(0, ls.findIndex((l) => l.includes(atual)));
   const grupo = ls[li] ?? ls[0];
@@ -97,7 +94,7 @@ export const LegendaTiraPapel: React.FC<{
             return (
               <span key={wi} style={ehAtual || ehNumero ? { color: config.destaque || COR_COLAGEM.vermelho } : undefined}>
                 {p.texto}
-                {k < grupo.length - 1 ? ' ' : ''}
+                {k < grupo.length - 1 ? visiveis[grupo[k + 1]].separador : ''}
               </span>
             );
           })}

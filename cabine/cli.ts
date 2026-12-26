@@ -17,6 +17,7 @@ import {
 import type { EscopoLimpeza, ModoVozProjeto, ProporcaoTela } from '../engine/contratos.ts';
 import { carregarPerfil, listarPerfis } from '../engine/perfis_loader.ts';
 import { montarPromptExterno } from '../engine/roteiro/gerador.ts';
+import { normalizarIdioma } from '../engine/roteiro/idiomas.ts';
 import { extrairTextoLocucaoElevenLabs, interpretarRoteiro } from '../engine/roteiro/parser.ts';
 import { listarSonsDisponiveis, validarRoteiroContraPerfil } from '../engine/roteiro/validar.ts';
 import { listarCenasDoPerfil, listarTodasCenas } from '../perfis/catalogo_cenas.ts';
@@ -82,7 +83,7 @@ async function main(): Promise<void> {
     const semVoz = Boolean(flags['sem-voz']);
     const modoVoz = (semVoz ? 'sem_voz' : (flags['modo-voz'] ?? 'externo')) as ModoVozProjeto;
     const proporcao = flags.formato ? (String(flags.formato) as ProporcaoTela) : undefined;
-    const idioma = (flags.idioma === 'en-us' ? 'en-us' : 'pt-br') as 'pt-br' | 'en-us';
+    const idioma = typeof flags.idioma === 'string' ? flags.idioma : undefined;
     const duracao = flags.duracao ? Number(flags.duracao) : undefined;
 
     if (sub === 'prompt') {
@@ -93,7 +94,7 @@ async function main(): Promise<void> {
           perfilId,
           tema,
           proporcao,
-          idioma,
+          idioma: normalizarIdioma(idioma),
           modoVoz,
           duracaoAlvoS: duracao,
         }),
@@ -138,6 +139,7 @@ async function main(): Promise<void> {
         ...(proporcao ? { proporcao } : {}),
         ...(flags['modo-voz'] || semVoz ? { modoVoz } : {}),
         roteiroTexto: bruto,
+        idioma,
         consumirInput: Boolean(flags['consumir-input']),
         autoAvancarPrevia: false,
       });
@@ -173,6 +175,7 @@ async function main(): Promise<void> {
       modoVoz,
       tema,
       roteiroTexto,
+      idioma: typeof flags.idioma === 'string' ? flags.idioma : undefined,
       consumirInput: flags['sem-input'] ? false : true,
       provedorTexto: flags.provedor ? String(flags.provedor) : undefined,
       modeloTexto: flags.modelo ? String(flags.modelo) : undefined,

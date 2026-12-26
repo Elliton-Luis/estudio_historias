@@ -28,6 +28,7 @@ import {
   montarPromptExterno,
   normalizarCabecalhoRoteiro,
 } from '../roteiro/gerador.ts';
+import { normalizarIdioma } from '../roteiro/idiomas.ts';
 import { extrairTextoLocucaoElevenLabs, interpretarRoteiro } from '../roteiro/parser.ts';
 import { obterAdaptadorTexto } from '../roteiro/provedores_texto.ts';
 import { validarRoteiroContraPerfil } from '../roteiro/validar.ts';
@@ -173,7 +174,7 @@ export type OpcoesCriarProjeto = {
   tema?: string;
   roteiroTexto?: string;
   consumirInput?: boolean;
-  idioma?: 'pt-br' | 'en-us';
+  idioma?: string;
   duracaoAlvoS?: number;
   provedorTexto?: string;
   modeloTexto?: string;
@@ -201,6 +202,8 @@ export async function criarProjeto(opcoes: OpcoesCriarProjeto): Promise<Manifest
         ...(opcoes.proporcao ? { proporcaoForcada: opcoes.proporcao } : {}),
       })
     : null;
+  const idiomaPedido = typeof opcoes.idioma === 'string' ? opcoes.idioma.trim() : opcoes.idioma;
+  const idioma = normalizarIdioma(idiomaPedido || parsedInicial?.idioma);
 
   if (!perfilId) {
     perfilId = parsedInicial?.perfil ?? 'colagem_editorial';
@@ -238,7 +241,7 @@ export async function criarProjeto(opcoes: OpcoesCriarProjeto): Promise<Manifest
     proporcao,
     modo_voz: modoVoz,
     ...(opcoes.tema ? { tema_inicial: opcoes.tema.trim() } : {}),
-    idioma: opcoes.idioma ?? 'pt-br',
+    idioma,
     duracao_alvo_s: opcoes.duracaoAlvoS ?? (proporcao === '16:9' ? 90 : 30),
     status: 'em_producao',
     criado_em: new Date().toISOString(),
@@ -314,7 +317,7 @@ export async function criarProjeto(opcoes: OpcoesCriarProjeto): Promise<Manifest
   salvarManifesto(manifesto);
 
   if (roteiroBruto) {
-    const normalizado = normalizarCabecalhoRoteiro(roteiroBruto, perfil.id, proporcao);
+    const normalizado = normalizarCabecalhoRoteiro(roteiroBruto, perfil.id, proporcao, idioma);
     const parsed = interpretarRoteiro(normalizado, {
       perfilPadrao: perfil.id,
       proporcaoForcada: proporcao,
@@ -468,6 +471,7 @@ export function atualizarRoteiroProjeto(
   );
 
   manifesto.titulo = parsed.titulo;
+  if (parsed.idioma) manifesto.idioma = parsed.idioma;
   manifesto.etapas.roteiro = {
     status: 'concluido',
     progresso_pct: 100,

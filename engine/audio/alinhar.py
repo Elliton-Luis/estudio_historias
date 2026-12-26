@@ -17,19 +17,25 @@ Modos de uso:
 
 import argparse
 import json
-import re
 import subprocess
 import tempfile
-import unicodedata
 from pathlib import Path
 
 import soundfile as sf
 
+from letras import (
+    contar_para_tempo,
+    estimar_palavras_proporcional,
+    excede_modelo_fonetico,
+    preencher_pelas_vizinhas,
+    texto_do_modelo,
+)
 
-def normalizar(palavra: str) -> str:
-    sem_acento = unicodedata.normalize("NFD", palavra.lower())
-    sem_acento = "".join(c for c in sem_acento if unicodedata.category(c) != "Mn")
-    return re.sub(r"[^a-z']", "", sem_acento)
+
+def listar_palavras(item: dict) -> list[str]:
+    # O Node manda a lista pronta: texto sem espacos nao se divide aqui.
+    prontas = item.get("palavras")
+    return prontas if prontas is not None else str(item.get("texto", "")).split()
 
 
 def converter_wav_16k(caminho: Path, sr_alvo: int = 16000) -> tuple[Path, tempfile.TemporaryDirectory]:
@@ -40,23 +46,6 @@ def converter_wav_16k(caminho: Path, sr_alvo: int = 16000) -> tuple[Path, tempfi
         check=True,
     )
     return wav, tmp
-
-
-def estimar_palavras_proporcional(palavras: list[str], inicio_s: float, fim_s: float) -> list[list[float] | None]:
-    dur = max(0.05, fim_s - inicio_s)
-    pesos = [max(2, len(normalizar(p)) + 2) if normalizar(p) else 0 for p in palavras]
-    total = sum(pesos) or 1
-    acc = 0
-    saida: list[list[float] | None] = []
-    for w in pesos:
-        if w == 0:
-            saida.append(None)
-            continue
-        ini = inicio_s + (acc / total) * dur
-        acc += w
-        fim = inicio_s + (acc / total) * dur
-        saida.append([round(ini, 3), round(fim, 3)])
-    return saida
 
 
 def carregar_mms_fa():
@@ -75,16 +64,17 @@ def carregar_mms_fa():
 
 def modo_clipes(arq_trabalhos: Path) -> None:
     trabalhos = json.loads(arq_trabalhos.read_text(encoding="utf-8"))
-    mms = carregar_mms_fa()
-    for t in trabalhos:
-        palavras = t["texto"].split()
-        normais = [normalizar(p) for p in palavras]
+    fonetico = [not excede_modelo_fonetico(listar_palavras(t)) for t in trabalhos]
+    mms = carregar_mms_fa() if any(fonetico) else None
+    for t, cabe_no_modelo in zip(trabalhos, fonetico):
+        palavras = listar_palavras(t)
+        normais = [texto_do_modelo(p) for p in palavras]
         validas = [n for n in normais if n]
         caminho_audio = Path(t["audio"])
         info = sf.info(caminho_audio)
         resultado: list | None = None
 
-        if mms and validas:
+        if mms and validas and cabe_no_modelo:
             torch, torchaudio, modelo, tokenizador, alinhador, sr_alvo = mms
             try:
                 audio, sr = sf.read(caminho_audio, dtype="float32", always_2d=True)
@@ -102,6 +92,7 @@ def modo_clipes(arq_trabalhos: Path) -> None:
                     s = spans[k]
                     resultado[i] = [round(s[0].start * razao, 3), round(s[-1].end * razao, 3)]
                     k += 1
+                resultado = preencher_pelas_vizinhas(palavras, resultado, info.duration)
             except Exception:  # noqa: BLE001
                 resultado = None
 
@@ -112,7 +103,8 @@ def modo_clipes(arq_trabalhos: Path) -> None:
 
 def modo_unico(arq_audio: Path, arq_cenas: Path, arq_saida: Path) -> None:
     cenas = json.loads(arq_cenas.read_text(encoding="utf-8"))
-    mms = carregar_mms_fa()
+    fonetico = not excede_modelo_fonetico([p for c in cenas for p in listar_palavras(c)])
+    mms = carregar_mms_fa() if fonetico else None
     sr_alvo = mms[5] if mms else 16000
     wav_16k, tmp = converter_wav_16k(arq_audio, sr_alvo)
     try:
@@ -120,16 +112,12 @@ def modo_unico(arq_audio: Path, arq_cenas: Path, arq_saida: Path) -> None:
         duracao_total = len(dados) / sr
 
         todas_validas: list[str] = []
-        mapa_cenas: list[tuple[list[str], list[str], int, int]] = []
+        mapa_cenas: list[tuple[list[str], list[str]]] = []
         for c in cenas:
-            brutas = str(c.get("texto", "")).split()
-            normais = [normalizar(p) for p in brutas]
-            ini = len(todas_validas)
-            for n in normais:
-                if n:
-                    todas_validas.append(n)
-            fim = len(todas_validas)
-            mapa_cenas.append((brutas, normais, ini, fim))
+            brutas = listar_palavras(c)
+            normais = [texto_do_modelo(p) for p in brutas]
+            todas_validas.extend(n for n in normais if n)
+            mapa_cenas.append((brutas, normais))
 
         metodo = "proporcional"
         spans_globais = None
@@ -149,18 +137,20 @@ def modo_unico(arq_audio: Path, arq_cenas: Path, arq_saida: Path) -> None:
 
         cenas_saida: list[dict] = []
         if spans_globais is not None:
-            for c, (brutas, normais, ini_idx, fim_idx) in zip(cenas, mapa_cenas):
-                if ini_idx < fim_idx:
-                    fala_ini = round(spans_globais[ini_idx][0].start * razao, 3)
-                    fala_fim = round(spans_globais[fim_idx - 1][-1].end * razao, 3)
-                    palavras_t: list[list[float] | None] = [None] * len(brutas)
-                    k = ini_idx
-                    for idx_p, n in enumerate(normais):
-                        if not n:
-                            continue
-                        s = spans_globais[k]
-                        palavras_t[idx_p] = [round(s[0].start * razao, 3), round(s[-1].end * razao, 3)]
-                        k += 1
+            spans = iter(spans_globais)
+            todas = [p for brutas, _ in mapa_cenas for p in brutas]
+            tempos: list = []
+            for n in (n for _, normais in mapa_cenas for n in normais):
+                s = next(spans) if n else None
+                tempos.append([round(s[0].start * razao, 3), round(s[-1].end * razao, 3)] if s else None)
+            tempos = preencher_pelas_vizinhas(todas, tempos, duracao_total)
+            posicao = 0
+            for c, (brutas, _) in zip(cenas, mapa_cenas):
+                palavras_t = tempos[posicao : posicao + len(brutas)]
+                posicao += len(brutas)
+                faladas = [t for t in palavras_t if t]
+                if faladas:
+                    fala_ini, fala_fim = faladas[0][0], faladas[-1][1]
                 else:
                     ant = cenas_saida[-1]["fim_s"] if cenas_saida else 0.0
                     dur_sem_fala = float(c.get("duracao_min") or 2.5)
@@ -181,13 +171,13 @@ def modo_unico(arq_audio: Path, arq_cenas: Path, arq_saida: Path) -> None:
             pesos_cena = [
                 max(
                     float(c.get("duracao_min") or 2.0) * 12.0,
-                    sum(len(n) + 2 for n in normais if n),
+                    sum(contar_para_tempo(p) + 2 for p in brutas if contar_para_tempo(p)),
                 )
-                for c, (_, normais, _, _) in zip(cenas, mapa_cenas)
+                for c, (brutas, _) in zip(cenas, mapa_cenas)
             ]
             soma_pesos = sum(pesos_cena) or 1.0
             cursor = 0.0
-            for c, (brutas, _, _, _), peso in zip(cenas, mapa_cenas, pesos_cena):
+            for c, (brutas, _), peso in zip(cenas, mapa_cenas, pesos_cena):
                 fatia = (peso / soma_pesos) * duracao_total
                 ini_s = round(cursor, 3)
                 fim_s = round(cursor + fatia, 3)
